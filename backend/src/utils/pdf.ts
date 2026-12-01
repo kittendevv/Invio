@@ -29,6 +29,7 @@ import {
 } from "../controllers/templates.ts";
 import { getDefaultTemplate } from "../controllers/templates.ts";
 import { getInvoiceLabels } from "../i18n/translations.ts";
+import { girocodeDataUrl } from "./girocode.ts";
 // pdf-lib is used to embed XML attachments and tweak metadata after rendering
 
 // ---- Basic color helpers ----
@@ -281,6 +282,33 @@ async function _inlineLogoIfPossible(
   }
 }
 
+// GiroCode (EPC QR) for SEPA transfers: only on unpaid EUR invoices, and
+// only when enabled with a valid IBAN. The invoice number is the reference.
+function buildGirocodeUrl(
+  invoice: InvoiceWithDetails,
+  settings: BusinessSettings | undefined,
+  currency: string,
+): string | undefined {
+  if (String(settings?.girocodeEnabled ?? "").toLowerCase() !== "true") {
+    return undefined;
+  }
+  const docType = invoice.documentType ?? "invoice";
+  if (docType !== "invoice") return undefined;
+  if (currency.toUpperCase() !== "EUR") return undefined;
+  if (invoice.status === "paid" || invoice.status === "voided") {
+    return undefined;
+  }
+  const name = (settings?.bankAccountHolder || "").trim() ||
+    (settings?.companyName || "").trim();
+  return girocodeDataUrl({
+    name,
+    iban: settings?.bankIban || "",
+    bic: settings?.bankBic || undefined,
+    amount: invoice.total,
+    reference: invoice.invoiceNumber,
+  });
+}
+
 function buildContext(
   invoice: InvoiceWithDetails,
   settings?: BusinessSettings & { logoUrl?: string; brandLayout?: string },
@@ -454,6 +482,7 @@ function buildContext(
     // Nothing is payable on a quote yet
     paymentMethods: isQuote ? undefined : settings?.paymentMethods || undefined,
     bankAccount: isQuote ? undefined : settings?.bankAccount || undefined,
+    girocodeUrl: buildGirocodeUrl(invoice, settings, currency),
 
     // Notes
     notes: invoice.notes || settings?.defaultNotes || undefined,

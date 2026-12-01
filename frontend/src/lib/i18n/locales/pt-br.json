@@ -404,5 +404,14 @@
   "No sales": "Nenhuma venda",
   "Month": "Mês",
   "Top products": "Principais produtos",
-  "Top days of the week": "Principais dias da semana"
+  "Top days of the week": "Principais dias da semana",
+  "Show GiroCode (SEPA QR code) on invoices": "Mostrar GiroCode (código QR SEPA) nas faturas",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Seus clientes o escaneiam com o app do banco para preencher uma transferência com sua conta, o valor e o número da fatura. Ele só aparece em faturas em EUR ainda não pagas.",
+  "Account Holder": "Titular da conta",
+  "Leave empty to use the company name.": "Deixe vazio para usar o nome da empresa.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Informe um IBAN válido.",
+  "BIC (optional)": "BIC (opcional)",
+  "Please enter a valid BIC.": "Informe um BIC válido.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Informe um IBAN e um BIC válidos para o GiroCode ou desative-o."
 }

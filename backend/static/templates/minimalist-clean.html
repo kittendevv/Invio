@@ -241,6 +241,10 @@
         margin: 8px 0;
       }
 
+      .girocode-box { margin: 12px auto 4px; }
+      .girocode-box img { width: 26mm; height: 26mm; display: block; margin: 0 auto; }
+      .girocode-box p { margin: 4px 0 0; font-size: 10px; }
+
       .status-badge {
         display: inline-block;
         padding: 4px 8px;
@@ -439,7 +443,10 @@
         <strong>{{labels.paymentMethodsLabel}}:</strong> {{paymentMethods}}
       </p>{{/paymentMethods}} {{#bankAccount}}<p>
         <strong>{{labels.bankAccountLabel}}:</strong> {{bankAccount}}
-      </p>{{/bankAccount}} {{#companyTaxId}}<p>
+      </p>{{/bankAccount}} {{#girocodeUrl}}<div class="girocode-box">
+        <img src="{{girocodeUrl}}" alt="GiroCode" />
+        <p>{{labels.girocodeLabel}}</p>
+      </div>{{/girocodeUrl}} {{#companyTaxId}}<p>
         {{labels.taxIdLabel}}: {{companyTaxId}}
       </p>{{/companyTaxId}}
     </div>

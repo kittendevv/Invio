@@ -351,5 +351,14 @@
   "No sales": "Няма продажби",
   "Month": "Месец",
   "Top products": "Топ продукти",
-  "Top days of the week": "Топ дни от седмицата"
+  "Top days of the week": "Топ дни от седмицата",
+  "Show GiroCode (SEPA QR code) on invoices": "Показване на GiroCode (SEPA QR код) във фактурите",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Клиентите го сканират с банковото си приложение, за да попълнят превод с вашата сметка, сумата и номера на фактурата. Показва се само на неплатени фактури в EUR.",
+  "Account Holder": "Титуляр на сметката",
+  "Leave empty to use the company name.": "Оставете празно, за да се използва името на фирмата.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Моля, въведете валиден IBAN.",
+  "BIC (optional)": "BIC (по избор)",
+  "Please enter a valid BIC.": "Моля, въведете валиден BIC.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Моля, въведете валидни IBAN и BIC за GiroCode или го изключете."
 }

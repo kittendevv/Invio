@@ -33,6 +33,7 @@
   "paymentMethodsPrefix": "Methods:",
   "bankAccountLabel": "Bank Account",
   "bankAccountPrefix": "Bank:",
+  "girocodeLabel": "Scan to pay with your banking app",
   "paymentTermsLabel": "Payment Terms",
   "notesHeading": "Notes",
   "thankYouNote": "Thank you for your business!",

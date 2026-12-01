@@ -404,5 +404,14 @@
   "No sales": "Geen verkopen",
   "Month": "Maand",
   "Top products": "Topproducten",
-  "Top days of the week": "Beste dagen van de week"
+  "Top days of the week": "Beste dagen van de week",
+  "Show GiroCode (SEPA QR code) on invoices": "GiroCode (SEPA-QR-code) op facturen tonen",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Klanten scannen hem met hun bank-app om een overschrijving met je rekening, het bedrag en het factuurnummer vooraf in te vullen. Hij verschijnt alleen op nog niet betaalde facturen in EUR.",
+  "Account Holder": "Rekeninghouder",
+  "Leave empty to use the company name.": "Laat leeg om de bedrijfsnaam te gebruiken.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Voer een geldige IBAN in.",
+  "BIC (optional)": "BIC (optioneel)",
+  "Please enter a valid BIC.": "Voer een geldige BIC in.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Voer een geldige IBAN en BIC in voor de GiroCode, of schakel hem uit."
 }

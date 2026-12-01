@@ -11,6 +11,7 @@
   import ProductOptionsManager from "./components/ProductOptionsManager.svelte";
   import TemplateOptionsManager from "./components/TemplateOptionsManager.svelte";
   import BrandingManager from "./components/BrandingManager.svelte";
+  import { isValidBic, isValidIban } from "$lib/utils/sepa";
 
   let { data } = $props();
   let t = getContext("i18n") as (key: string) => string;
@@ -28,6 +29,7 @@
     invoiceNumberingEnabled: true,
     embedXmlInPdf: false,
     embedXmlInHtml: false,
+    girocodeEnabled: false,
   };
   const withBools = (values: Record<string, unknown>) => {
     const out: Record<string, any> = { ...values };
@@ -69,6 +71,8 @@
   let requestedSection = $derived(page.url.searchParams.get("section") || "company");
   let section = $derived(requestedSection === "security" && demoMode ? "company" : requestedSection);
   let canUpdateSettings = $derived(true); // TODO: user permissions
+  let ibanInvalid = $derived(Boolean(settings.girocodeEnabled) && !isValidIban(settings.bankIban));
+  let bicInvalid = $derived(Boolean(settings.girocodeEnabled) && Boolean(String(settings.bankBic ?? "").trim()) && !isValidBic(settings.bankBic));
 
   // Keep settings synced if data.settings changes from an external invalidation
   $effect(() => {
@@ -84,9 +88,13 @@
 
   async function saveSettings(e: SubmitEvent) {
     e.preventDefault();
-    saving = true;
     error = "";
     success = "";
+    if (ibanInvalid || bicInvalid) {
+      error = t("Please enter a valid IBAN and BIC for the GiroCode, or turn it off.");
+      return;
+    }
+    saving = true;
 
     try {
       const current = JSON.parse(JSON.stringify(settings)) as Record<string, any>;
@@ -626,6 +634,48 @@
               </div>
               <textarea class="textarea textarea-bordered w-full" bind:value={settings.bankAccount} disabled={!canUpdateSettings}></textarea>
             </label>
+            <div class="border-base-300 rounded-box space-y-4 border p-4">
+              <label class="label flex cursor-pointer justify-start gap-4">
+                <input type="checkbox" class="checkbox" bind:checked={settings.girocodeEnabled} disabled={!canUpdateSettings} />
+                <span class="label-text">{t("Show GiroCode (SEPA QR code) on invoices")}</span>
+              </label>
+              <p class="text-xs opacity-70">
+                {t("Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.")}
+              </p>
+              {#if settings.girocodeEnabled}
+                <label class="form-control"
+                  ><div class="label">
+                    <span class="label-text">{t("Account Holder")}</span>
+                  </div>
+                  <input type="text" maxlength="70" class="input input-bordered w-full" bind:value={settings.bankAccountHolder} placeholder={settings.companyName || ""} disabled={!canUpdateSettings} />
+                  <div class="label">
+                    <span class="label-text-alt opacity-70">{t("Leave empty to use the company name.")}</span>
+                  </div>
+                </label>
+                <label class="form-control"
+                  ><div class="label">
+                    <span class="label-text">{t("IBAN")}</span>
+                  </div>
+                  <input type="text" class="input input-bordered w-full font-mono" class:input-error={ibanInvalid} bind:value={settings.bankIban} placeholder="DE89 3704 0044 0532 0130 00" disabled={!canUpdateSettings} />
+                  {#if ibanInvalid}
+                    <div class="label">
+                      <span class="label-text-alt text-error">{t("Please enter a valid IBAN.")}</span>
+                    </div>
+                  {/if}
+                </label>
+                <label class="form-control"
+                  ><div class="label">
+                    <span class="label-text">{t("BIC (optional)")}</span>
+                  </div>
+                  <input type="text" class="input input-bordered w-full font-mono" class:input-error={bicInvalid} bind:value={settings.bankBic} placeholder="COBADEFFXXX" disabled={!canUpdateSettings} />
+                  {#if bicInvalid}
+                    <div class="label">
+                      <span class="label-text-alt text-error">{t("Please enter a valid BIC.")}</span>
+                    </div>
+                  {/if}
+                </label>
+              {/if}
+            </div>
             <label class="form-control"
               ><div class="label">
                 <span class="label-text">{t("Payment Terms")}</span>
