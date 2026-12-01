@@ -44,6 +44,10 @@ Deno.test("every built-in template shows the GiroCode", () => {
       html.includes("Scan to pay with your banking app"),
       `${id} should contain the GiroCode label`,
     );
+    assert(
+      /class="pay-logo[^"]*"[^>]*alt="GiroCode"/.test(html),
+      `${id} should show the GiroCode logo above the code`,
+    );
   }
 });
 
@@ -61,6 +65,7 @@ Deno.test("GiroCode is left out when it does not apply", () => {
     for (const id of TEMPLATES) {
       const html = buildInvoiceHTML(inv, settings, id);
       assert(!html.includes(QR), `${label}: ${id} should not show it`);
+      assert(!/class="pay-logo/.test(html), `${label}: ${id} should not show a logo`);
     }
   }
 });

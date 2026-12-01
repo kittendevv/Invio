@@ -1,7 +1,7 @@
 // GiroCode / EPC QR code (EPC069-12, "SEPA Credit Transfer" QR).
 // Banking apps across the SEPA area scan it and prefill a transfer with the
 // beneficiary, IBAN, amount and payment reference.
-import QRCode from "qrcode";
+import { qrDataUrl } from "./qrcode.ts";
 
 export interface GirocodeData {
   name: string;
@@ -74,26 +74,9 @@ export function buildEpcPayload(data: GirocodeData): string | undefined {
   return payload;
 }
 
-// Renders text as a QR code SVG (error correction M, as EPC requires).
-export function qrSvg(text: string): string {
-  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
-  const size: number = qr.modules.size;
-  const quiet = 4;
-  const total = size + quiet * 2;
-  let path = "";
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (qr.modules.get(y, x)) {
-        path += `M${x + quiet} ${y + quiet}h1v1h-1z`;
-      }
-    }
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
-}
-
 // Data URL of the GiroCode image, or undefined if the data is incomplete.
 export function girocodeDataUrl(data: GirocodeData): string | undefined {
   const payload = buildEpcPayload(data);
   if (!payload) return undefined;
-  return `data:image/svg+xml;base64,${btoa(qrSvg(payload))}`;
+  return qrDataUrl(payload);
 }
