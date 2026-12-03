@@ -298,7 +298,11 @@ function buildGirocodeUrl(
   const docType = invoice.documentType ?? "invoice";
   if (docType !== "invoice") return undefined;
   if (currency.toUpperCase() !== "EUR") return undefined;
-  if (invoice.status === "paid" || invoice.status === "voided") {
+  // Settled invoices need no payment code: "complete" ones were paid before
+  if (
+    invoice.status === "paid" || invoice.status === "complete" ||
+    invoice.status === "voided"
+  ) {
     return undefined;
   }
   const name = (settings?.bankAccountHolder || "").trim() ||

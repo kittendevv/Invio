@@ -57,6 +57,7 @@ Deno.test("GiroCode is left out when it does not apply", () => {
     ["invalid IBAN", invoice, { ...business, bankIban: "DE00 1234" }],
     ["non-EUR", { ...invoice, currency: "USD" }, business],
     ["paid", { ...invoice, status: "paid" }, business],
+    ["complete", { ...invoice, status: "complete" }, business],
     ["voided", { ...invoice, status: "voided" }, business],
     ["quote", { ...invoice, documentType: "quote" }, business],
     ["credit note", { ...invoice, documentType: "credit_note" }, business],
