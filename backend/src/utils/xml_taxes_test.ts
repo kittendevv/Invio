@@ -485,6 +485,8 @@ Deno.test("A discount is a document-level allowance in UBL and Factur-X", () => 
     [facturx.lineTotal, facturx.allowanceTotal, facturx.taxBasis, facturx.allowances],
     [200, 20, 180, [["19.00", -20]]],
   );
+});
+
 Deno.test("UBL writes the city and postal code of both parties", () => {
   const berlin = createCustomer({
     name: "Berlin Customer",

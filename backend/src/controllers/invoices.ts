@@ -75,7 +75,8 @@ function calculatePerLineTotals(
   pricesIncludeTax = false,
   _roundingMode: "line" | "total" = "line",
 ): PerLineCalc {
-  const r2 = (n: number) => Math.round(n * 100) / 100;
+  // Round half away from zero, so a credit line mirrors the matching charge
+  const r2 = (n: number) => Math.sign(n) * Math.round(Math.abs(n) * 100) / 100;
   const lineGrosses = items.map(
     (it) => (Number(it.quantity) || 0) * (Number(it.unitPrice) || 0),
   );
@@ -85,7 +86,10 @@ function calculatePerLineTotals(
   if (discountPercentage > 0) {
     finalDiscountAmount = subtotal * (discountPercentage / 100);
   }
-  finalDiscountAmount = Math.min(Math.max(finalDiscountAmount, 0), subtotal);
+  finalDiscountAmount = Math.min(
+    Math.max(finalDiscountAmount, 0),
+    Math.max(subtotal, 0),
+  );
 
   // Proportional discount per line to keep rounding consistent
   let distributed = 0;
@@ -107,7 +111,9 @@ function calculatePerLineTotals(
 
   for (let i = 0; i < items.length; i++) {
     const gross = lineGrosses[i] || 0;
-    const afterDiscount = Math.max(0, gross - (lineDiscounts[i] || 0));
+    // Lines may be negative (credits, buy-backs, price reductions): they
+    // reduce the taxable amount and VAT of their rate
+    const afterDiscount = gross - (lineDiscounts[i] || 0);
     const taxes = items[i].taxes || [];
     const rateSum =
       taxes.reduce((s, t) => s + (Number(t.percent) || 0), 0) / 100;
@@ -1004,7 +1010,7 @@ export const updateInvoice = async (
           "line",
       );
     }
-  }
+    }
 
   const updatedAt = new Date();
 
