@@ -404,5 +404,14 @@
   "No sales": "Keine Umsätze",
   "Month": "Monat",
   "Top products": "Top-Produkte",
-  "Top days of the week": "Top-Wochentage"
+  "Top days of the week": "Top-Wochentage",
+  "Show GiroCode (SEPA QR code) on invoices": "GiroCode (SEPA-QR-Code) auf Rechnungen anzeigen",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Kunden scannen ihn mit ihrer Banking-App, um eine Überweisung mit deinem Konto, dem Betrag und der Rechnungsnummer vorauszufüllen. Er erscheint nur auf noch nicht bezahlten Rechnungen in EUR.",
+  "Account Holder": "Kontoinhaber",
+  "Leave empty to use the company name.": "Leer lassen, um den Firmennamen zu verwenden.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Bitte gib eine gültige IBAN ein.",
+  "BIC (optional)": "BIC (optional)",
+  "Please enter a valid BIC.": "Bitte gib eine gültige BIC ein.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Bitte gib eine gültige IBAN und BIC für den GiroCode ein oder schalte ihn aus."
 }

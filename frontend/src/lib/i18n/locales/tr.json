@@ -404,5 +404,14 @@
   "No sales": "Satış yok",
   "Month": "Ay",
   "Top products": "En çok satan ürünler",
-  "Top days of the week": "Haftanın en iyi günleri"
+  "Top days of the week": "Haftanın en iyi günleri",
+  "Show GiroCode (SEPA QR code) on invoices": "Faturalarda GiroCode (SEPA QR kodu) göster",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Müşterileriniz banka uygulamalarıyla tarayarak hesabınız, tutar ve fatura numarasıyla önceden doldurulmuş bir havale oluşturur. Yalnızca henüz ödenmemiş EUR faturalarında gösterilir.",
+  "Account Holder": "Hesap sahibi",
+  "Leave empty to use the company name.": "Şirket adını kullanmak için boş bırakın.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Lütfen geçerli bir IBAN girin.",
+  "BIC (optional)": "BIC (isteğe bağlı)",
+  "Please enter a valid BIC.": "Lütfen geçerli bir BIC girin.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Lütfen GiroCode için geçerli bir IBAN ve BIC girin veya özelliği kapatın."
 }

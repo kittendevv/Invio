@@ -258,6 +258,8 @@
         line-height: 1.4;
       }
 
+      .footer-section .girocode { width: 26mm; height: 26mm; display: block; }
+
       .status-badge {
         display: inline-block;
         padding: 4px 12px;
@@ -495,6 +497,13 @@
           <p style="white-space: pre-line;">{{bankAccount}}</p>
         </div>
         {{/bankAccount}}
+        {{#girocodeUrl}}
+        <div class="footer-section">
+          <h4>GiroCode</h4>
+          <img class="girocode" src="{{girocodeUrl}}" alt="GiroCode" />
+          <p>{{labels.girocodeLabel}}</p>
+        </div>
+        {{/girocodeUrl}}
       </div>
     </div>
   </body>

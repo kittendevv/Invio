@@ -404,5 +404,14 @@
   "No sales": "No sales",
   "Month": "Month",
   "Top products": "Top products",
-  "Top days of the week": "Top days of the week"
+  "Top days of the week": "Top days of the week",
+  "Show GiroCode (SEPA QR code) on invoices": "Show GiroCode (SEPA QR code) on invoices",
+  "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.": "Customers scan it with their banking app to prefill a bank transfer with your account, the amount and the invoice number. It is only shown on EUR invoices that are not paid yet.",
+  "Account Holder": "Account Holder",
+  "Leave empty to use the company name.": "Leave empty to use the company name.",
+  "IBAN": "IBAN",
+  "Please enter a valid IBAN.": "Please enter a valid IBAN.",
+  "BIC (optional)": "BIC (optional)",
+  "Please enter a valid BIC.": "Please enter a valid BIC.",
+  "Please enter a valid IBAN and BIC for the GiroCode, or turn it off.": "Please enter a valid IBAN and BIC for the GiroCode, or turn it off."
 }

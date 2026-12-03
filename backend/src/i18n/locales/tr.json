@@ -33,6 +33,7 @@
   "paymentMethodsPrefix": "Yöntemler:",
   "bankAccountLabel": "Banka Hesabı",
   "bankAccountPrefix": "Banka:",
+  "girocodeLabel": "Banka uygulamanızla tarayarak ödeyin",
   "paymentTermsLabel": "Ödeme Koşulları",
   "notesHeading": "Notlar",
   "thankYouNote": "İşiniz için teşekkür ederiz!",
