@@ -17,6 +17,16 @@
   const getLoc = getContext("localization") as () => any;
 
   let invoice = $derived(data.invoice);
+  const PAYPAL_OPEN = new Set(["SENT", "UNPAID", "SCHEDULED", "PAYMENT_PENDING", "PARTIALLY_PAID"]);
+  function paypalStatusLabel(status: string): string {
+    if (PAYPAL_OPEN.has(status)) return t("Open");
+    if (status === "PAID") return t("Paid on PayPal");
+    if (status === "MARKED_AS_PAID") return t("Marked as paid");
+    if (status === "CANCELLED") return t("Cancelled");
+    if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED" || status === "MARKED_AS_REFUNDED") return t("Refunded");
+    if (status === "ERROR") return t("Not created");
+    return status;
+  }
   let showPublishedBanner = $derived(data.showPublishedBanner);
   let user = $derived(data.user);
 
@@ -508,6 +518,21 @@
         <span class="mr-1 opacity-70">{t("Issue Date")}:</span>
         {fmtDate(invoice.issueDate) || "-"}
       </div>
+      {#if invoice.paypal}
+        <div>
+          <span class="mr-1 opacity-70">{t("PayPal invoice")}:</span>
+          {paypalStatusLabel(invoice.paypal.status)}
+          {#if invoice.paypal.paypalNumber}
+            <span class="opacity-70">({invoice.paypal.paypalNumber})</span>
+          {/if}
+          {#if invoice.paypal.payerUrl && PAYPAL_OPEN.has(invoice.paypal.status)}
+            <a class="link ml-1" href={invoice.paypal.payerUrl} target="_blank" rel="noopener noreferrer">{t("Payment link")}</a>
+          {/if}
+          {#if invoice.paypal.lastError}
+            <div class="text-error mt-1 text-xs break-words">{invoice.paypal.lastError}</div>
+          {/if}
+        </div>
+      {/if}
       <div class="mt-4">
         <span class="mr-1 opacity-70">{t("Subtotal")}:</span>
         {fmtMoney(invoice.subtotal)}

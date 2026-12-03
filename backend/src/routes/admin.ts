@@ -27,9 +27,19 @@ import {
   setDefaultTemplate,
 } from "../controllers/templates.ts";
 import {
+  paypalInfo,
+  reconcilePaypalInvoice,
+} from "../controllers/paypalSync.ts";
+import {
+  checkPaypalConnection,
+  getPaypalConfig,
+  paypalEnvConfigured,
+} from "../utils/paypal.ts";
+import {
   deleteSetting,
   getSetting,
   getSettings,
+  redactSecretSettings,
   setSetting,
   updateSettings,
 } from "../controllers/settings.ts";
@@ -330,6 +340,7 @@ adminRoutes.post(
     const data = await c.req.json();
     try {
       const invoice = createInvoice(data);
+      await reconcilePaypalInvoice(invoice.id);
       return c.json(invoice);
     } catch (e) {
       const msg = String(e);
@@ -465,7 +476,7 @@ adminRoutes.get("/invoices/:id", requireDocumentPermission("read"), (c) => {
   const due_date = invoice.dueDate
     ? new Date(invoice.dueDate).toISOString().slice(0, 10)
     : undefined;
-  return c.json({ ...invoice, issue_date, due_date });
+  return c.json({ ...invoice, issue_date, due_date, paypal: paypalInfo(id) });
 });
 
 adminRoutes.put(
@@ -476,6 +487,7 @@ adminRoutes.put(
     const data = await c.req.json();
     try {
       const invoice = await updateInvoice(id, data);
+      await reconcilePaypalInvoice(id);
       return c.json(invoice);
     } catch (e) {
       const msg = String(e);
@@ -494,6 +506,7 @@ adminRoutes.delete(
     const id = c.req.param("id");
     try {
       await deleteInvoice(id);
+      await reconcilePaypalInvoice(id);
       return c.json({ success: true });
     } catch (e) {
       return c.json({ error: String(e) }, 400);
@@ -508,6 +521,7 @@ adminRoutes.post(
     const id = c.req.param("id");
     try {
       const result = await publishInvoice(id);
+      await reconcilePaypalInvoice(id);
       return c.json(result);
     } catch (e) {
       return c.json({ error: String(e) }, 400);
@@ -521,6 +535,7 @@ adminRoutes.post(
   async (c) => {
     const id = c.req.param("id");
     const result = await unpublishInvoice(id);
+    await reconcilePaypalInvoice(id);
     return c.json(result);
   },
 );
@@ -558,6 +573,7 @@ adminRoutes.post(
     const id = c.req.param("id");
     try {
       const result = await voidInvoice(id);
+      await reconcilePaypalInvoice(id);
       return c.json(result);
     } catch (e) {
       return c.json({ error: String(e) }, 400);
@@ -990,8 +1006,53 @@ adminRoutes.get("/settings", async (c) => {
   }
   // Expose demo mode to frontend UI
   (map as Record<string, unknown>).demoMode = DEMO_MODE ? "true" : "false";
-  return c.json(map);
+  return c.json(withPaypalStatus(redactSecretSettings(map)));
 });
+
+// Read-only PayPal status for the settings page: whether credentials are
+// set, where they come from (.env wins over the settings) and the mode used.
+function withPaypalStatus(map: Record<string, unknown>) {
+  const paypal = getPaypalConfig();
+  return {
+    ...map,
+    paypalSecretSet: map.paypalSecretSet ?? "false",
+    paypalConfigured: paypal ? "true" : "false",
+    paypalConfigSource: paypalEnvConfigured() ? "env" : "settings",
+    paypalActiveMode: paypal?.mode ?? "",
+    paypalWebhookConfigured: paypal?.webhookId ? "true" : "false",
+  };
+}
+
+// Read-only flags derived from the environment; never stored as settings.
+const DERIVED_SETTING_KEYS = [
+  "demoMode",
+  "paypalSecretSet",
+  "paypalConfigured",
+  "paypalConfigSource",
+  "paypalActiveMode",
+  "paypalWebhookConfigured",
+];
+function dropDerivedSettings(data: Record<string, unknown>): void {
+  for (const key of DERIVED_SETTING_KEYS) delete data[key];
+  // An empty secret field means "keep the saved one"; clearing is explicit.
+  if (data.paypalSecret === "" && data.paypalSecretClear !== true) {
+    delete data.paypalSecret;
+  }
+  delete data.paypalSecretClear;
+}
+
+// Checks the saved PayPal credentials (token + Invoicing permission).
+adminRoutes.post(
+  "/settings/paypal/test",
+  requirePermission("settings", "update"),
+  async (c) => {
+    const config = getPaypalConfig();
+    if (!config) {
+      return c.json({ ok: false, error: "PayPal is not configured" });
+    }
+    return c.json(await checkPaypalConnection(config));
+  },
+);
 
 adminRoutes.put(
   "/settings",
@@ -1012,6 +1073,7 @@ adminRoutes.put(
     normalizeTaxSettingsPayload(data);
     normalizeLocaleSettingPayload(data);
     normalizeInvoiceProtectionSettingsPayload(data);
+    dropDerivedSettings(data);
     const settings = await updateSettings(data);
     try {
       if ("logoUrl" in data) deleteSetting("logoUrl");
@@ -1026,7 +1088,7 @@ adminRoutes.put(
         /* ignore */
       }
     }
-    return c.json(settings);
+    return c.json(redactSecretSettings(settings));
   },
 );
 
@@ -1055,6 +1117,7 @@ adminRoutes.patch(
     normalizeTaxSettingsPayload(data);
     normalizeLocaleSettingPayload(data);
     normalizeInvoiceProtectionSettingsPayload(data);
+    dropDerivedSettings(data);
     const settings = await updateSettings(data);
     if (typeof data.templateId === "string" && data.templateId) {
       try {
@@ -1068,7 +1131,7 @@ adminRoutes.patch(
     } catch (_e) {
       /* ignore legacy cleanup errors */
     }
-    return c.json(settings);
+    return c.json(redactSecretSettings(settings));
   },
 );
 
@@ -1131,7 +1194,7 @@ adminRoutes.get("/admin/settings", async (c) => {
   }
   // Expose demo mode to frontend UI for admin-prefixed route as well
   (map as Record<string, unknown>).demoMode = DEMO_MODE ? "true" : "false";
-  return c.json(map);
+  return c.json(withPaypalStatus(redactSecretSettings(map)));
 });
 
 adminRoutes.put(
@@ -1152,13 +1215,14 @@ adminRoutes.put(
     normalizeTaxSettingsPayload(data);
     normalizeLocaleSettingPayload(data);
     normalizeInvoiceProtectionSettingsPayload(data);
+    dropDerivedSettings(data);
     const settings = await updateSettings(data);
     try {
       if ("logoUrl" in data) deleteSetting("logoUrl");
     } catch (_e) {
       /* ignore legacy cleanup errors */
     }
-    return c.json(settings);
+    return c.json(redactSecretSettings(settings));
   },
 );
 
@@ -1180,13 +1244,14 @@ adminRoutes.patch(
     normalizeTaxSettingsPayload(data);
     normalizeLocaleSettingPayload(data);
     normalizeInvoiceProtectionSettingsPayload(data);
+    dropDerivedSettings(data);
     const settings = await updateSettings(data);
     try {
       if ("logoUrl" in data) deleteSetting("logoUrl");
     } catch (_e) {
       /* ignore legacy cleanup errors */
     }
-    return c.json(settings);
+    return c.json(redactSecretSettings(settings));
   },
 );
 
@@ -1551,6 +1616,10 @@ adminRoutes.get(
       // brandLayout removed; always treating as logo-left in rendering
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
+      girocodeEnabled: settingsMap.girocodeEnabled || "",
+      bankAccountHolder: settingsMap.bankAccountHolder || "",
+      bankIban: settingsMap.bankIban || "",
+      bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
@@ -1643,6 +1712,10 @@ adminRoutes.get(
       // brandLayout removed; always treating as logo-left in rendering
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
+      girocodeEnabled: settingsMap.girocodeEnabled || "",
+      bankAccountHolder: settingsMap.bankAccountHolder || "",
+      bankIban: settingsMap.bankIban || "",
+      bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
@@ -1791,6 +1864,10 @@ adminRoutes.post(
       logo: settingsMap.logo,
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
+      girocodeEnabled: settingsMap.girocodeEnabled || "",
+      bankAccountHolder: settingsMap.bankAccountHolder || "",
+      bankIban: settingsMap.bankIban || "",
+      bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
@@ -1949,6 +2026,10 @@ adminRoutes.get(
       logo: map.logo,
       paymentMethods: map.paymentMethods || "Bank Transfer",
       bankAccount: map.bankAccount || "",
+      girocodeEnabled: map.girocodeEnabled || "",
+      bankAccountHolder: map.bankAccountHolder || "",
+      bankIban: map.bankIban || "",
+      bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
@@ -2006,6 +2087,10 @@ adminRoutes.get(
       logo: map.logo,
       paymentMethods: map.paymentMethods || "Bank Transfer",
       bankAccount: map.bankAccount || "",
+      girocodeEnabled: map.girocodeEnabled || "",
+      bankAccountHolder: map.bankAccountHolder || "",
+      bankIban: map.bankIban || "",
+      bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",

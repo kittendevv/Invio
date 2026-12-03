@@ -29,6 +29,9 @@ export const updateSettings = (data: Record<string, string>) => {
       "companyPostalCode",
       "locale",
       "invoiceFallbackLocale",
+      "paypalClientId",
+      "paypalSecret",
+      "paypalWebhookId",
     ].includes(key) && String(raw).trim() === "";
 
     if (shouldClear) {
@@ -78,3 +81,21 @@ export const deleteSetting = (key: string) => {
   db.query("DELETE FROM settings WHERE key = ?", [key]);
   return { key } as Pick<Setting, "key">;
 };
+
+// Stored settings that are never sent back to the browser.
+export const SECRET_SETTING_KEYS = ["paypalSecret"];
+export function redactSecretSettings<T>(settings: T): T {
+  if (Array.isArray(settings)) {
+    return settings.filter((s) =>
+      !SECRET_SETTING_KEYS.includes((s as { key?: string })?.key ?? "")
+    ) as T;
+  }
+  const out = { ...(settings as Record<string, unknown>) };
+  for (const key of SECRET_SETTING_KEYS) {
+    if (key in out) {
+      out[`${key}Set`] = out[key] ? "true" : "false";
+      delete out[key];
+    }
+  }
+  return out as T;
+}
