@@ -404,5 +404,7 @@
   "No sales": "No sales",
   "Month": "Month",
   "Top products": "Top products",
-  "Top days of the week": "Top days of the week"
+  "Top days of the week": "Top days of the week",
+  "Default Tax Mode": "Default Tax Mode",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate."
 }

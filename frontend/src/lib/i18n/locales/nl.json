@@ -404,5 +404,7 @@
   "No sales": "Geen verkopen",
   "Month": "Maand",
   "Top products": "Topproducten",
-  "Top days of the week": "Beste dagen van de week"
+  "Top days of the week": "Beste dagen van de week",
+  "Default Tax Mode": "Standaard belastingmodus",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Belastingmodus voor nieuwe facturen en offertes. Bij belasting per regel krijgen nieuwe regels het tarief van hun product of het standaardtarief."
 }
