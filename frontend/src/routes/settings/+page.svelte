@@ -45,6 +45,8 @@
     postalCityFormat: "auto",
     invoiceFallbackLocale: "",
     creditNoteNumbering: "shared",
+    defaultTaxMode: "invoice",
+    defaultRoundingMode: "line",
     ...withBools(initialSettings as Record<string, unknown>),
   } as Record<string, any>);
 
@@ -318,7 +320,17 @@
           </div>
           <input type="number" class="input input-bordered w-full" bind:value={settings.defaultTaxRate} disabled={!canUpdateSettings} step="0.01" />
         </label>
-        <label class="label flex cursor-pointer justify-start gap-4">
+        <label class="form-control"
+          ><div class="label">
+            <span class="label-text">{t("Default Tax Mode")}</span>
+          </div>
+          <select class="select select-bordered w-full" bind:value={settings.defaultTaxMode} disabled={!canUpdateSettings}>
+            <option value="invoice">{t("Invoice total")}</option>
+            <option value="line">{t("Per line")}</option>
+          </select>
+          <p class="mt-2 text-xs opacity-70">{t("Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.")}</p>
+        </label>
+        <label class="label mt-4 mb-2 flex cursor-pointer justify-start gap-4">
           <input type="checkbox" class="checkbox" bind:checked={settings.defaultPricesIncludeTax} disabled={!canUpdateSettings} />
           <span class="label-text">{t("Default Prices Include Tax")}</span>
         </label>
@@ -326,7 +338,10 @@
           ><div class="label">
             <span class="label-text">{t("Rounding Mode")}</span>
           </div>
-          <input type="text" class="input input-bordered w-full" bind:value={settings.defaultRoundingMode} disabled={!canUpdateSettings} />
+          <select class="select select-bordered w-full" bind:value={settings.defaultRoundingMode} disabled={!canUpdateSettings}>
+            <option value="line">{t("Round per line")}</option>
+            <option value="total">{t("Round on total")}</option>
+          </select>
         </label>
         <div class="flex justify-end pt-4">
           <button type="submit" class="btn btn-primary" disabled={saving || !canUpdateSettings}><Save size={18} /> {t("Save Settings")}</button>

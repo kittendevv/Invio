@@ -351,5 +351,7 @@
   "No sales": "Няма продажби",
   "Month": "Месец",
   "Top products": "Топ продукти",
-  "Top days of the week": "Топ дни от седмицата"
+  "Top days of the week": "Топ дни от седмицата",
+  "Default Tax Mode": "Режим на данък по подразбиране",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Режим на данък за нови фактури и оферти. При данък на ред новите редове получават данъчната ставка на продукта или ставката по подразбиране."
 }

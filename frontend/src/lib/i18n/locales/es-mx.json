@@ -350,5 +350,7 @@
   "No sales": "Sin ventas",
   "Month": "Mes",
   "Top products": "Productos principales",
-  "Top days of the week": "Días de la semana principales"
+  "Top days of the week": "Días de la semana principales",
+  "Default Tax Mode": "Modo de impuesto predeterminado",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de impuesto para nuevas facturas y cotizaciones. Con impuesto por línea, las líneas nuevas toman la tasa del producto o la tasa predeterminada."
 }

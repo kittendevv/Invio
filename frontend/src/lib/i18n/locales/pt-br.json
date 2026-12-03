@@ -404,5 +404,7 @@
   "No sales": "Nenhuma venda",
   "Month": "Mês",
   "Top products": "Principais produtos",
-  "Top days of the week": "Principais dias da semana"
+  "Top days of the week": "Principais dias da semana",
+  "Default Tax Mode": "Modo de imposto padrão",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de imposto para novas faturas e orçamentos. Com imposto por linha, novas linhas recebem a alíquota do produto ou a alíquota padrão."
 }
