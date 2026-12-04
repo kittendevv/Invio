@@ -634,6 +634,15 @@
             </label>
             <label class="form-control"
               ><div class="label">
+                <span class="label-text">{t("Invoices are due after (days)")}</span>
+              </div>
+              <input type="number" min="0" step="1" class="input input-bordered w-full" bind:value={settings.paymentDueDays} disabled={!canUpdateSettings} />
+              <p class="mt-2 text-xs opacity-70">
+                {t("New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.")}
+              </p>
+            </label>
+            <label class="form-control"
+              ><div class="label">
                 <span class="label-text">{t("Default Notes")}</span>
               </div>
               <textarea class="textarea textarea-bordered w-full" bind:value={settings.defaultNotes} disabled={!canUpdateSettings}></textarea>

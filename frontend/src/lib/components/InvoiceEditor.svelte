@@ -29,13 +29,24 @@
   const now = new Date();
   const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const today = isoLocal(now);
-  // New quotes are valid for the configured number of days (default 30)
-  const defaultValidUntil = (() => {
-    const days = Number.parseInt(String(initSettings.quoteValidityDays ?? ""), 10);
-    const d = new Date(now);
-    d.setDate(d.getDate() + (Number.isFinite(days) && days >= 0 ? days : 30));
-    return isoLocal(d);
+  // New quotes are valid for the configured number of days (default 30);
+  // new invoices are due after the configured payment days (if set)
+  const defaultDays = (() => {
+    const raw = quoteMode ? initSettings.quoteValidityDays : initSettings.paymentDueDays;
+    const days = Number.parseInt(String(raw ?? ""), 10);
+    if (Number.isFinite(days) && days >= 0) return days;
+    return quoteMode ? 30 : null;
   })();
+  const addDays = (iso: string, days: number) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    return isoLocal(new Date(y, m - 1, d + days));
+  };
+  // The default date follows the issue date until the user picks one
+  let dueDateTouched = $state(Boolean(initInvoice));
+  function issueDateChanged() {
+    if (dueDateTouched || defaultDays === null || !form.issueDate) return;
+    form.dueDate = addDays(form.issueDate, defaultDays);
+  }
   
   let form = $state({
     customerId: initInvoice?.customerId || "",
@@ -43,7 +54,7 @@
     currency: editorCurrency(initInvoice, initSettings),
     status: initInvoice?.status || "draft",
     issueDate: initInvoice?.issueDate ? new Date(initInvoice.issueDate).toISOString().slice(0, 10) : today,
-    dueDate: initInvoice?.dueDate ? new Date(initInvoice.dueDate).toISOString().slice(0, 10) : quoteMode ? defaultValidUntil : "",
+    dueDate: initInvoice?.dueDate ? new Date(initInvoice.dueDate).toISOString().slice(0, 10) : initInvoice || defaultDays === null ? "" : addDays(today, defaultDays),
     taxMode: taxModeOf(initInvoice?.items),
     taxRate: initInvoice?.taxRate || 0,
     pricesIncludeTax: initInvoice?.pricesIncludeTax ? "true" : "false",
@@ -335,14 +346,14 @@
       <div class="label">
         <span class="label-text">{t("Issue Date")}</span>
       </div>
-      <input type="date" class="input input-bordered w-full" bind:value={form.issueDate} required />
+      <input type="date" class="input input-bordered w-full" bind:value={form.issueDate} onchange={issueDateChanged} required />
     </label>
 
     <label class="form-control">
       <div class="label">
         <span class="label-text">{quoteMode ? t("Valid until") : t("Due Date")}</span>
       </div>
-      <input type="date" class="input input-bordered w-full" bind:value={form.dueDate} />
+      <input type="date" class="input input-bordered w-full" bind:value={form.dueDate} oninput={() => (dueDateTouched = true)} />
     </label>
   </div>
 

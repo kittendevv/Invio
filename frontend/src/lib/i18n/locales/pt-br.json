@@ -162,6 +162,8 @@
   "Quote Number Pattern": "Padrão de numeração dos orçamentos",
   "Quotes always have their own counter, so they never use up invoice numbers. Use a different prefix than invoices.": "Orçamentos sempre têm seu próprio contador, então não consomem números de fatura. Use um prefixo diferente do das faturas.",
   "Quotes are valid for (days)": "Validade dos orçamentos (dias)",
+  "Invoices are due after (days)": "Faturas vencem após (dias)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Novas faturas recebem uma data de vencimento este número de dias após a data de emissão. Deixe em branco para definir as datas de vencimento manualmente.",
   "Start counter at": "Iniciar contador em",
   "The next number is never lower than this. Use it to begin a new number range or to continue from your previous software. Applies to {SEQ}.": "O próximo número nunca é menor que este valor. Use-o para iniciar uma nova faixa de numeração ou para continuar a partir do seu software anterior. Aplica-se a {SEQ}.",
   "Credit note": "Nota de crédito",
