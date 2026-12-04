@@ -29,7 +29,8 @@
 
   const display = (iso: string) => (iso ? formatDate(`${iso}T00:00:00.000Z`, format) : "");
 
-  let text = $state("");
+  // Filled right away so server-rendered pages show the date too
+  let text = $state(untrack(() => display(value)));
   let invalid = $state(false);
   let focused = $state(false);
   let textInput: HTMLInputElement | undefined = $state();
