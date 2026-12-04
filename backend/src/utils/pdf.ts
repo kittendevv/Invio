@@ -12,6 +12,8 @@ import {
 } from "pdf-lib";
 import { generateInvoiceXML, XMLProfile } from "./xmlProfiles.ts";
 import { mergeZugferdIntoXMP } from "./xmp.ts";
+import { formatDocumentDate as formatDate } from "./documentDates.ts";
+import { invoicePaymentTerms } from "./paymentTerms.ts";
 import { join } from "std/path";
 import {
   BusinessSettings,
@@ -152,22 +154,6 @@ function lighten(hex: string, amount = 0.85): string {
   const gg = mix(g).toString(16).padStart(2, "0");
   const bb = mix(b).toString(16).padStart(2, "0");
   return `#${rr}${gg}${bb}`;
-}
-
-function formatDate(d?: Date, format: string = "YYYY-MM-DD") {
-  if (!d) return undefined;
-  const date = new Date(d);
-  // Issue/due dates are stored as UTC midnight; read UTC parts so the
-  // server's timezone can't shift them by a day.
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-
-  if (format === "DD.MM.YYYY") {
-    return `${day}.${month}.${year}`;
-  }
-  // Default to YYYY-MM-DD
-  return `${year}-${month}-${day}`;
 }
 
 // Support a single stored 'logo' setting; 'logoUrl' here is a derived, inlined data URL for rendering robustness
@@ -450,7 +436,8 @@ function buildContext(
     hasTax: invoice.taxAmount > 0,
 
     // Payment
-    paymentTerms: invoice.paymentTerms || settings?.paymentTerms || undefined,
+    // Placeholders ({DUE_DATE}, {DAYS}) filled in from the invoice
+    paymentTerms: invoicePaymentTerms(invoice, settings, dateFormat),
     // Nothing is payable on a quote yet
     paymentMethods: isQuote ? undefined : settings?.paymentMethods || undefined,
     bankAccount: isQuote ? undefined : settings?.bankAccount || undefined,
@@ -524,7 +511,8 @@ export async function generateInvoicePDF(
       const { xml, profile } = generateInvoiceXML(
         profileId,
         invoiceData,
-        renderSettings || ({} as BusinessSettings),
+        // The payment terms text fills in dates in the date format setting
+        { ...(renderSettings || ({} as BusinessSettings)), dateFormat: opts?.dateFormat ?? renderSettings?.dateFormat },
       );
       const bytes = new TextEncoder().encode(xml);
       if (isFacturXProfile(profile)) {

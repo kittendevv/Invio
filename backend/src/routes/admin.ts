@@ -1552,6 +1552,7 @@ adminRoutes.get(
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1644,6 +1645,7 @@ adminRoutes.get(
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1792,6 +1794,7 @@ adminRoutes.post(
       paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
       bankAccount: settingsMap.bankAccount || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1950,6 +1953,7 @@ adminRoutes.get(
       paymentMethods: map.paymentMethods || "Bank Transfer",
       bankAccount: map.bankAccount || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };
@@ -2007,6 +2011,7 @@ adminRoutes.get(
       paymentMethods: map.paymentMethods || "Bank Transfer",
       bankAccount: map.bankAccount || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };

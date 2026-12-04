@@ -506,6 +506,9 @@
         <span class="label-text">{t("Payment Terms")}</span>
       </div>
       <textarea class="textarea textarea-bordered h-24 w-full" bind:value={form.paymentTerms}></textarea>
+      <p class="mt-1 text-xs opacity-70">
+        {t("Placeholders")}: <code>{"{DUE_DATE}"}</code> {t("due date")}, <code>{"{DAYS}"}</code> {t("days until due")}. {t("Terms with a placeholder are left out when there is no due date.")}
+      </p>
     </label>
 
     <label class="form-control">
