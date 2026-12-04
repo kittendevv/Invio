@@ -1588,6 +1588,8 @@ adminRoutes.get(
       settingsMap.dateFormat,
       settingsMap.numberFormat,
       renderLocale,
+      false,
+      c.req.query("print") === "1",
     );
     return new Response(html, {
       headers: {
@@ -1687,6 +1689,8 @@ adminRoutes.get(
           dateFormat: settingsMap.dateFormat,
           numberFormat: settingsMap.numberFormat,
           locale: renderLocale,
+          // ?print=1: the template's print version (see buildInvoiceHTML)
+          print: c.req.query("print") === "1",
         },
       );
       // Detect embedded attachments for diagnostics
