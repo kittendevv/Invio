@@ -8,6 +8,7 @@
 
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
 import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import { invoicePaymentTerms } from "./paymentTerms.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -216,9 +217,11 @@ export function generateUBLInvoiceXML(
     <cac:PayeeFinancialAccount><cbc:ID>${xmlEscape(business.bankAccount)}</cbc:ID></cac:PayeeFinancialAccount>
   </cac:PaymentMeans>` : "";
 
-  const paymentTermsXml = (business.paymentTerms || invoice.paymentTerms) ? `
+  // The invoice's own terms (else the default) with placeholders filled in
+  const paymentTerms = invoicePaymentTerms(invoice, business);
+  const paymentTermsXml = paymentTerms ? `
   <cac:PaymentTerms>
-    <cbc:Note>${xmlEscape(business.paymentTerms || invoice.paymentTerms)}</cbc:Note>
+    <cbc:Note>${xmlEscape(paymentTerms)}</cbc:Note>
   </cac:PaymentTerms>` : "";
 
   // Document-level allowances (discount) and charges per VAT rate

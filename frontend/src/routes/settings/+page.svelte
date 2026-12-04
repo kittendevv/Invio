@@ -631,6 +631,18 @@
                 <span class="label-text">{t("Payment Terms")}</span>
               </div>
               <textarea class="textarea textarea-bordered w-full" bind:value={settings.paymentTerms} disabled={!canUpdateSettings}></textarea>
+              <p class="mt-2 text-xs opacity-70">
+                {t("Placeholders")}: <code>{"{DUE_DATE}"}</code> {t("due date")}, <code>{"{DAYS}"}</code> {t("days until due")}. {t("Terms with a placeholder are left out when there is no due date.")}
+              </p>
+            </label>
+            <label class="form-control"
+              ><div class="label">
+                <span class="label-text">{t("Invoices are due after (days)")}</span>
+              </div>
+              <input type="number" min="0" step="1" class="input input-bordered w-full" bind:value={settings.paymentDueDays} disabled={!canUpdateSettings} />
+              <p class="mt-2 text-xs opacity-70">
+                {t("New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.")}
+              </p>
             </label>
             <label class="form-control"
               ><div class="label">
