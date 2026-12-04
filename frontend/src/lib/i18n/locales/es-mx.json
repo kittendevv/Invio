@@ -1,5 +1,7 @@
 {
   "Active": "Activo",
+  "days until due": "días hasta el vencimiento",
+  "due date": "fecha de vencimiento",
   "Paid with": "Pagado con",
   "Active (Available in dropdowns)": "Activo (disponible en listas desplegables)",
   "Add Category": "Agregar categoría",
@@ -115,6 +117,7 @@
   "Invoice No": "N.º de factura",
   "Invoice Number": "Número de factura",
   "Invoice Number Pattern": "Formato de numeración de facturas",
+  "Placeholders": "Marcadores",
   "Quotes": "Cotizaciones",
   "Quote": "Cotización",
   "Quote #": "Cotización N.º",
@@ -125,6 +128,7 @@
   "Accepted": "Aceptada",
   "Declined": "Rechazada",
   "Expired": "Vencida",
+  "Terms with a placeholder are left out when there is no due date.": "Las condiciones con marcador se omiten cuando no hay fecha de vencimiento.",
   "Valid until": "Válida hasta",
   "Created from quote": "Creada a partir de la cotización",
   "No quotes found": "No se encontraron cotizaciones",

@@ -1,5 +1,7 @@
 {
   "Active": "Активен",
+  "days until due": "дни до падежа",
+  "due date": "падеж",
   "Paid with": "Платено с",
   "Active (Available in dropdowns)": "Активен (наличен в падащите менюта)",
   "Add Category": "Добави категория",
@@ -115,6 +117,7 @@
   "Invoice No": "Фактура №",
   "Invoice Number": "Номер на фактура",
   "Invoice Number Pattern": "Шаблон за номер на фактура",
+  "Placeholders": "Заместители",
   "Quotes": "Оферти",
   "Quote": "Оферта",
   "Quote #": "Оферта №",
@@ -125,6 +128,7 @@
   "Accepted": "Приета",
   "Declined": "Отхвърлена",
   "Expired": "Изтекла",
+  "Terms with a placeholder are left out when there is no due date.": "Условията със заместител се пропускат, когато няма падеж.",
   "Valid until": "Валидна до",
   "Created from quote": "Създадена от оферта",
   "No quotes found": "Няма намерени оферти",
