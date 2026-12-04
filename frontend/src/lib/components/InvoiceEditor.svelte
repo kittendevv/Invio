@@ -7,6 +7,7 @@
   import { editorCurrency } from "$lib/utils/invoiceCurrency";
   import ProductCombobox from "$lib/components/ProductCombobox.svelte";
   import CustomerCombobox from "$lib/components/CustomerCombobox.svelte";
+  import DateInput from "$lib/components/DateInput.svelte";
 
   // documentType "quote" turns the editor into the quote editor (numbering,
   // statuses, "valid until" instead of a due date, quote API and pages).
@@ -335,14 +336,14 @@
       <div class="label">
         <span class="label-text">{t("Issue Date")}</span>
       </div>
-      <input type="date" class="input input-bordered w-full" bind:value={form.issueDate} required />
+      <DateInput bind:value={form.issueDate} required />
     </label>
 
     <label class="form-control">
       <div class="label">
         <span class="label-text">{quoteMode ? t("Valid until") : t("Due Date")}</span>
       </div>
-      <input type="date" class="input input-bordered w-full" bind:value={form.dueDate} />
+      <DateInput bind:value={form.dueDate} />
     </label>
   </div>
 
