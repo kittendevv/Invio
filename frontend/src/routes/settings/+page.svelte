@@ -554,6 +554,7 @@
                 <option value="es-mx">{t("Español (México)")}</option>
                 <option value="pt-br">{t("Português (Brasil)")}</option>
                 <option value="es-ar">{t("Español (Argentina)")}</option>
+                <option value="ar">العربية</option>
               </select>
             </label>
             <label class="form-control"
@@ -569,6 +570,7 @@
                 <option value="tr">{t("Türkçe")}</option>
                 <option value="pt-br">{t("Português (Brasil)")}</option>
                 <option value="es-ar">{t("Español (Argentina)")}</option>
+                <option value="ar">العربية</option>
               </select>
               <div class="label">
                 <span class="label-text-alt opacity-70">{t("Used for invoices when the customer's language is not available.")}</span>

@@ -485,6 +485,7 @@
         <option value="tr">{t("Türkçe")}</option>
         <option value="pt-br">{t("Português (Brasil)")}</option>
         <option value="es-ar">{t("Español (Argentina)")}</option>
+        <option value="ar">العربية</option>
       </select>
     </label>
   </div>
