@@ -560,6 +560,8 @@ export async function generateInvoicePDF(
     dateFormat?: string;
     numberFormat?: "comma" | "period";
     locale?: string;
+    /** Render the template's print version (see buildInvoiceHTML) */
+    print?: boolean;
   },
 ): Promise<Uint8Array> {
   // Keep logos as normal URLs/files for WeasyPrint.
@@ -574,6 +576,7 @@ export async function generateInvoicePDF(
     opts?.numberFormat,
     opts?.locale ?? invoiceData.locale ?? renderSettings?.locale,
     true,
+    opts?.print ?? false,
   );
   const attachments: Array<{ fileName: string; bytes: Uint8Array }> = [];
   let facturx: { xml: Uint8Array; profile: XMLProfile } | undefined;
@@ -633,6 +636,7 @@ export function buildInvoiceHTML(
   numberFormat?: "comma" | "period",
   localeOverride?: string,
   forceAbsoluteLogoUrl = false,
+  print = false,
 ): string {
   const ctx = buildContext(
     invoice,
@@ -667,6 +671,11 @@ export function buildInvoiceHTML(
     ...ctx,
     highlightColor: hl,
     highlightColorLight: hlLight,
+    // Print version (e.g. on letterhead paper) or the normal digital one;
+    // templates can show or hide parts such as background images with
+    // {{#isPrint}}...{{/isPrint}} and {{#isDigital}}...{{/isDigital}}
+    isPrint: print,
+    isDigital: !print,
   });
 }
 

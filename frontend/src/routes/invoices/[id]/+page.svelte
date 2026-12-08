@@ -2,7 +2,7 @@
   import CountryFlag from "$lib/components/CountryFlag.svelte";
   import { getContext } from "svelte";
   import { invoiceStatusLabel } from "$lib/i18n/mod";
-  import { FileText, FileMinus, Edit, Copy, ExternalLink, Download, ArrowLeft, MoreHorizontal, FileCode2, ShieldOff, Send, Ban, Trash2, CheckCircle, Upload, Check, Pencil, ChevronDown, Mail } from "lucide-svelte";
+  import { FileText, FileMinus, Edit, Copy, ExternalLink, Download, ArrowLeft, MoreHorizontal, FileCode2, ShieldOff, Send, Ban, Trash2, CheckCircle, Upload, Check, Pencil, ChevronDown, Mail, Printer } from "lucide-svelte";
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import type { SubmitFunction } from "@sveltejs/kit";
@@ -567,6 +567,10 @@
         <a class="btn btn-sm btn-primary" href="/api/v1/invoices/{invoice.id}/pdf" target="_blank">
           <Download size={16} />
           {t("Download PDF")}
+        </a>
+        <a class="btn btn-sm btn-outline" href="/api/v1/invoices/{invoice.id}/pdf?print=1" target="_blank" title={t("PDF for printing, e.g. without the template's background image")}>
+          <Printer size={16} />
+          {t("Print version")}
         </a>
         {#if invoice.status && invoice.status !== "draft" && invoice.shareToken}
           <a class="btn btn-sm btn-outline" href="/public/invoices/{invoice.shareToken}" target="_blank">
