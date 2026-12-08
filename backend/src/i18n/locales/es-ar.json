@@ -33,6 +33,8 @@
   "paymentMethodsPrefix": "Métodos:",
   "bankAccountLabel": "Cuenta Bancaria",
   "bankAccountPrefix": "Banco:",
+  "girocodeLabel": "Escaneá para pagar con tu app bancaria",
+  "paypalLabel": "Escaneá para pagar con PayPal",
   "paymentTermsLabel": "Condiciones de Pago",
   "notesHeading": "Notas",
   "thankYouNote": "¡Muchas gracias por elegirnos!",

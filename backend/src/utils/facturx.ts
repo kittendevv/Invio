@@ -2,6 +2,11 @@
 // Perfect for uncluttered, self-hosted invoicing without the bloat
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
 import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import {
+  bankAccountOneLine,
+  parseBankAccount,
+  taxRegistration,
+} from "./xmlIdentifiers.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -63,14 +68,6 @@ function splitAddressLines(address?: string): { lineOne?: string; lineTwo?: stri
   };
 }
 
-function isLikelyVatId(v?: string): boolean {
-  if (!v) return false;
-  const s = v.trim();
-  if (s.length < 3) return false;
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return false; // looks like timestamp
-  return /^[A-Za-z0-9][A-Za-z0-9\-\./ ]{1,30}$/.test(s);
-}
-
 export interface FacturXOptions {
   sellerCountryCode?: string;
   buyerCountryCode?: string;
@@ -125,6 +122,10 @@ export function generateFacturX22XML(
 
   // BASIC: Simplified seller party - only essential elements
   const sellerAddressLines = splitAddressLines(business.companyAddress);
+  const sellerTax = taxRegistration(
+    business.companyTaxId,
+    business.companyCountryCode || opts.sellerCountryCode,
+  );
   const sellerParty = `
     <ram:SellerTradeParty>
       <ram:Name>${xmlEscape(business.companyName)}</ram:Name>
@@ -147,15 +148,21 @@ export function generateFacturX22XML(
       <ram:URIUniversalCommunication>
         <ram:URIID schemeID="0088">${xmlEscape(business.companyTaxId || "0000000000000")}</ram:URIID>
       </ram:URIUniversalCommunication>
-      ${isLikelyVatId(business.companyTaxId) ? `
+      ${sellerTax ? `
       <ram:SpecifiedTaxRegistration>
-        <ram:ID schemeID="VA">${xmlEscape((business.companyCountryCode || opts.sellerCountryCode || "DE") + business.companyTaxId!)}</ram:ID>
+        <ram:ID schemeID="${sellerTax.scheme}">${xmlEscape(sellerTax.id)}</ram:ID>
       </ram:SpecifiedTaxRegistration>` : ""}
     </ram:SellerTradeParty>`;
 
   // BASIC: Simplified buyer party - only essential elements
   const buyer = invoice.customer;
   const buyerAddressLines = splitAddressLines(buyer.address);
+  // A buyer can only be identified by its VAT ID (BT-48)
+  const buyerTax = taxRegistration(
+    buyer.taxId,
+    buyer.countryCode || opts.buyerCountryCode,
+  );
+  const buyerVatId = buyerTax?.scheme === "VA" ? buyerTax.id : undefined;
   const buyerParty = `
     <ram:BuyerTradeParty>
       <ram:Name>${xmlEscape(buyer.name)}</ram:Name>
@@ -170,9 +177,9 @@ export function generateFacturX22XML(
       <ram:URIUniversalCommunication>
         <ram:URIID schemeID="0088">${xmlEscape(buyer.taxId || "0000000000000")}</ram:URIID>
       </ram:URIUniversalCommunication>
-      ${isLikelyVatId(buyer.taxId) ? `
+      ${buyerVatId ? `
       <ram:SpecifiedTaxRegistration>
-        <ram:ID schemeID="VA">${xmlEscape((buyer.countryCode || opts.buyerCountryCode || "DE") + buyer.taxId!)}</ram:ID>
+        <ram:ID schemeID="VA">${xmlEscape(buyerVatId)}</ram:ID>
       </ram:SpecifiedTaxRegistration>` : ""}
     </ram:BuyerTradeParty>`;
 
@@ -186,17 +193,35 @@ export function generateFacturX22XML(
 
   const paymentTerms = business.paymentTerms || invoice.paymentTerms;
 
+  // The bank account setting is free text: a SEPA transfer (58) needs the
+  // bare IBAN, otherwise the text goes in as a proprietary account ID (30)
+  const account = parseBankAccount(business.bankAccount);
+  const paymentMeans = account.iban
+    ? `
+    <ram:SpecifiedTradeSettlementPaymentMeans>
+      <ram:TypeCode>58</ram:TypeCode>
+      <ram:PayeePartyCreditorFinancialAccount>
+        <ram:IBANID>${xmlEscape(account.iban)}</ram:IBANID>
+      </ram:PayeePartyCreditorFinancialAccount>${account.bic ? `
+      <ram:PayeeSpecifiedCreditorFinancialInstitution>
+        <ram:BICID>${xmlEscape(account.bic)}</ram:BICID>
+      </ram:PayeeSpecifiedCreditorFinancialInstitution>` : ""}
+    </ram:SpecifiedTradeSettlementPaymentMeans>`
+    : business.bankAccount?.trim()
+    ? `
+    <ram:SpecifiedTradeSettlementPaymentMeans>
+      <ram:TypeCode>30</ram:TypeCode>
+      <ram:PayeePartyCreditorFinancialAccount>
+        <ram:ProprietaryID>${xmlEscape(bankAccountOneLine(business.bankAccount))}</ram:ProprietaryID>
+      </ram:PayeePartyCreditorFinancialAccount>
+    </ram:SpecifiedTradeSettlementPaymentMeans>`
+    : "";
+
   // BASIC: Simplified settlement with correct element order
   const headerSettlement = `
   <ram:ApplicableHeaderTradeSettlement>
     <ram:InvoiceCurrencyCode>${xmlEscape(currency)}</ram:InvoiceCurrencyCode>
-    ${business.bankAccount ? `
-    <ram:SpecifiedTradeSettlementPaymentMeans>
-      <ram:TypeCode>58</ram:TypeCode>
-      <ram:PayeePartyCreditorFinancialAccount>
-        <ram:IBANID>${xmlEscape(business.bankAccount)}</ram:IBANID>
-      </ram:PayeePartyCreditorFinancialAccount>
-    </ram:SpecifiedTradeSettlementPaymentMeans>` : ""}
+    ${paymentMeans}
     ${totals.taxes.map((t) => `
     <ram:ApplicableTradeTax>
       <ram:CalculatedAmount>${decimals(t.tax)}</ram:CalculatedAmount>
