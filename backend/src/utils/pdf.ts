@@ -29,6 +29,10 @@ import {
 } from "../controllers/templates.ts";
 import { getDefaultTemplate } from "../controllers/templates.ts";
 import { getInvoiceLabels } from "../i18n/translations.ts";
+import { girocodeDataUrl } from "./girocode.ts";
+import { logoDataUrl, qrDataUrl } from "./qrcode.ts";
+import { getPaypalLink } from "../controllers/paypalLinks.ts";
+import { PAYPAL_OPEN_STATUSES } from "./paypal.ts";
 // pdf-lib is used to embed XML attachments and tweak metadata after rendering
 
 // ---- Basic color helpers ----
@@ -281,6 +285,55 @@ async function _inlineLogoIfPossible(
   }
 }
 
+// GiroCode (EPC QR) for SEPA transfers: only on unpaid EUR invoices, and
+// only when enabled with a valid IBAN. The invoice number is the reference.
+function buildGirocodeUrl(
+  invoice: InvoiceWithDetails,
+  settings: BusinessSettings | undefined,
+  currency: string,
+): string | undefined {
+  if (String(settings?.girocodeEnabled ?? "").toLowerCase() !== "true") {
+    return undefined;
+  }
+  const docType = invoice.documentType ?? "invoice";
+  if (docType !== "invoice") return undefined;
+  if (currency.toUpperCase() !== "EUR") return undefined;
+  // Settled invoices need no payment code: "complete" ones were paid before
+  if (
+    invoice.status === "paid" || invoice.status === "complete" ||
+    invoice.status === "voided"
+  ) {
+    return undefined;
+  }
+  const name = (settings?.bankAccountHolder || "").trim() ||
+    (settings?.companyName || "").trim();
+  return girocodeDataUrl({
+    name,
+    iban: settings?.bankIban || "",
+    bic: settings?.bankBic || undefined,
+    amount: invoice.total,
+    reference: invoice.invoiceNumber,
+  });
+}
+
+// Payment link of the linked PayPal invoice while it can still be paid.
+function paypalPayUrl(invoice: InvoiceWithDetails): string | undefined {
+  if (!invoice.id) return undefined;
+  if ((invoice.documentType ?? "invoice") !== "invoice") return undefined;
+  if (invoice.status !== "sent" && invoice.status !== "overdue") {
+    return undefined;
+  }
+  try {
+    const link = getPaypalLink(invoice.id);
+    if (!link?.payerUrl || !PAYPAL_OPEN_STATUSES.has(link.status)) {
+      return undefined;
+    }
+    return link.payerUrl;
+  } catch {
+    return undefined; // e.g. rendering without a database
+  }
+}
+
 function buildContext(
   invoice: InvoiceWithDetails,
   settings?: BusinessSettings & { logoUrl?: string; brandLayout?: string },
@@ -366,6 +419,8 @@ function buildContext(
       },
     ];
   }
+  const payUrl = paypalPayUrl(invoice);
+  const girocodeUrl = buildGirocodeUrl(invoice, settings, currency);
   const hasItemUnits = invoice.items.some(
     (i) => typeof i.unit === "string" && i.unit.trim().length > 0,
   );
@@ -454,6 +509,11 @@ function buildContext(
     // Nothing is payable on a quote yet
     paymentMethods: isQuote ? undefined : settings?.paymentMethods || undefined,
     bankAccount: isQuote ? undefined : settings?.bankAccount || undefined,
+    girocodeUrl,
+    girocodeLogoUrl: girocodeUrl ? logoDataUrl("girocode") : undefined,
+    paypalPayUrl: payUrl,
+    paypalQrUrl: payUrl ? qrDataUrl(payUrl) : undefined,
+    paypalLogoUrl: payUrl ? logoDataUrl("paypal") : undefined,
 
     // Notes
     notes: invoice.notes || settings?.defaultNotes || undefined,
@@ -500,6 +560,8 @@ export async function generateInvoicePDF(
     dateFormat?: string;
     numberFormat?: "comma" | "period";
     locale?: string;
+    /** Render the template's print version (see buildInvoiceHTML) */
+    print?: boolean;
   },
 ): Promise<Uint8Array> {
   // Keep logos as normal URLs/files for WeasyPrint.
@@ -514,6 +576,7 @@ export async function generateInvoicePDF(
     opts?.numberFormat,
     opts?.locale ?? invoiceData.locale ?? renderSettings?.locale,
     true,
+    opts?.print ?? false,
   );
   const attachments: Array<{ fileName: string; bytes: Uint8Array }> = [];
   let facturx: { xml: Uint8Array; profile: XMLProfile } | undefined;
@@ -573,6 +636,7 @@ export function buildInvoiceHTML(
   numberFormat?: "comma" | "period",
   localeOverride?: string,
   forceAbsoluteLogoUrl = false,
+  print = false,
 ): string {
   const ctx = buildContext(
     invoice,
@@ -607,6 +671,11 @@ export function buildInvoiceHTML(
     ...ctx,
     highlightColor: hl,
     highlightColorLight: hlLight,
+    // Print version (e.g. on letterhead paper) or the normal digital one;
+    // templates can show or hide parts such as background images with
+    // {{#isPrint}}...{{/isPrint}} and {{#isDigital}}...{{/isDigital}}
+    isPrint: print,
+    isDigital: !print,
   });
 }
 

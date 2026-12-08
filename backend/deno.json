@@ -36,6 +36,7 @@
     "tailwindcss": "npm:tailwindcss@^4.1.12",
     "uuid": "https://deno.land/std@0.224.0/uuid/mod.ts",
     "pdf-lib": "npm:pdf-lib@^1.17.1",
+    "qrcode": "npm:qrcode@^1.5.4",
     "crypto": "https://deno.land/std@0.224.0/crypto/mod.ts",
     "dotenv": "https://deno.land/std@0.224.0/dotenv/mod.ts",
     "yaml": "https://deno.land/std@0.224.0/yaml/mod.ts",

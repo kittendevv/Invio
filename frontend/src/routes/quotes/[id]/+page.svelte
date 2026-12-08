@@ -3,7 +3,7 @@
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import type { SubmitFunction } from "@sveltejs/kit";
-  import { ArrowLeft, Check, CheckCircle, Copy, Download, ExternalLink, FileCode2, Mail, MoreHorizontal, Pencil, ReceiptText, Trash2, Upload, X } from "lucide-svelte";
+  import { ArrowLeft, Check, CheckCircle, Copy, Download, ExternalLink, FileCode2, Mail, MoreHorizontal, Pencil, ReceiptText, Printer, Trash2, Upload, X } from "lucide-svelte";
   import { hasPermission } from "$lib/types";
   import { invoiceStatusLabel } from "$lib/i18n/mod";
   import { formatDate } from "$lib/utils/date";
@@ -204,6 +204,7 @@
       <div class="flex flex-wrap gap-2 pt-4">
         <a class="btn btn-sm btn-outline" href="/api/v1/invoices/{quote.id}/html" target="_blank"><FileCode2 size={16} />{t("View HTML")}</a>
         <a class="btn btn-sm btn-primary" href="/api/v1/invoices/{quote.id}/pdf" target="_blank"><Download size={16} />{t("Download PDF")}</a>
+        <a class="btn btn-sm btn-outline" href="/api/v1/invoices/{quote.id}/pdf?print=1" target="_blank" title={t("PDF for printing, e.g. without the template's background image")}><Printer size={16} />{t("Print version")}</a>
         {#if status !== "draft" && quote.shareToken}
           <a class="btn btn-sm btn-outline" href="/public/invoices/{quote.shareToken}" target="_blank"><ExternalLink size={16} />{t("View public link")}</a>
         {/if}
