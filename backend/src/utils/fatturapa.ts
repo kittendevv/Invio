@@ -1,6 +1,7 @@
 // Generator for FatturaPA (Italian electronic invoice format)
 // Based on PA.004.001.03 standard used in Italy
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
+import { parseBankAccount } from "./xmlIdentifiers.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -167,7 +168,9 @@ export function generateFatturaXML(
   const buyerVatId = extractVatId(invoice.customer.taxId);
   const sellerCF = extractTaxCode(business.companyTaxId);
   const buyerCF = extractTaxCode(invoice.customer.taxId);
-  const ibanClean = extractIBAN(business.bankAccount);
+  // The bank account setting may hold more than the IBAN (bank name, BIC)
+  const ibanClean = parseBankAccount(business.bankAccount).iban ||
+    extractIBAN(business.bankAccount);
 
   const senderCode = opts.senderCode || "01234567890"; // default SDI sender code
   const transmissionFormat = (opts.transmissionFormat || "FPA12").toUpperCase();
