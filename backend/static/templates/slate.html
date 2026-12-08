@@ -309,7 +309,7 @@
           {{#hasTax}}
           <div class="t-row">
             <div class="t-row-inner">
-              <span class="t-lbl">{{labels.taxLabel}} ({{taxRate}}%)</span>
+              <span class="t-lbl">{{labels.taxLabel}} {{#taxRate}}({{taxRate}}%){{/taxRate}}</span>
               <span class="t-val">{{taxAmount}}</span>
             </div>
           </div>

@@ -402,7 +402,7 @@
       </div>
       {{/hasDiscount}} {{#hasTax}}
       <div class="totals-row">
-        <span>{{labels.taxLabel}} ({{taxRate}}%)</span>
+        <span>{{labels.taxLabel}} {{#taxRate}}({{taxRate}}%){{/taxRate}}</span>
         <span>{{taxAmount}}</span>
       </div>
       {{/hasTax}} {{#hasTaxSummary}}

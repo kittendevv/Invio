@@ -11,12 +11,17 @@
   import { formatPostalCityLine } from "$lib/address";
   import { formatDate } from "$lib/utils/date";
   import { isCreditNote } from "$lib/utils/documentType";
+  import { taxModeOf, taxRatesOf } from "$lib/utils/lineTaxes";
 
   let { data, form } = $props();
   let t = getContext("i18n") as (key: string) => string;
   const getLoc = getContext("localization") as () => any;
 
   let invoice = $derived(data.invoice);
+  // Rates and mode come from the lines: with per-line tax the stored
+  // invoice-level rate is unused (always 0)
+  let taxMode = $derived(taxModeOf(invoice?.items));
+  let taxRates = $derived(taxRatesOf(invoice?.items, invoice?.taxRate));
   const PAYPAL_OPEN = new Set(["SENT", "UNPAID", "SCHEDULED", "PAYMENT_PENDING", "PARTIALLY_PAID"]);
   function paypalStatusLabel(status: string): string {
     if (PAYPAL_OPEN.has(status)) return t("Open");
@@ -539,10 +544,10 @@
       </div>
 
       <div class="flex flex-wrap gap-1 text-xs opacity-60">
-        {t("Tax rate")}: {invoice.taxRate}% -
+        {t("Tax rate")}: {taxRates.map((r) => `${r}%`).join(", ")} -
         {t("Prices include tax")}: {invoice.pricesIncludeTax ? t("Yes") : t("No")} -
-        {t("Rounding")}: {t("Round per line")} -
-        {t("Tax mode")}: {invoice.taxes?.length ? t("Per line") : t("Invoice total")}
+        {t("Rounding")}: {invoice.roundingMode === "total" ? t("Round on total") : t("Round per line")} -
+        {t("Tax mode")}: {taxMode === "line" ? t("Per line") : t("Invoice total")}
       </div>
 
       <div class="mt-4">
