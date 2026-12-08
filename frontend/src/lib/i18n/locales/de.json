@@ -445,5 +445,7 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Verbunden, aber diese PayPal-App darf keine Rechnungen erstellen. Aktiviere im PayPal-Entwicklerportal die Funktion „Invoicing“ für die App.",
   "Connected. Invoicing is enabled for this PayPal app.": "Verbunden. Invoicing ist für diese PayPal-App aktiviert.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Keine Webhook-ID gesetzt. PayPal-Zahlungen werden stattdessen regelmäßig abgefragt, mit Verzögerung.",
-  "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen."
+  "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen.",
+  "Invalid date": "Ungültiges Datum",
+  "Open calendar": "Kalender öffnen"
 }
