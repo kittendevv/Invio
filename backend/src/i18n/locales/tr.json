@@ -34,6 +34,7 @@
   "bankAccountLabel": "Banka Hesabı",
   "bankAccountPrefix": "Banka:",
   "girocodeLabel": "Banka uygulamanızla tarayarak ödeyin",
+  "paypalLabel": "PayPal ile ödemek için tarayın",
   "paymentTermsLabel": "Ödeme Koşulları",
   "notesHeading": "Notlar",
   "thankYouNote": "İşiniz için teşekkür ederiz!",

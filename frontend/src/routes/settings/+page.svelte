@@ -30,6 +30,7 @@
     embedXmlInPdf: false,
     embedXmlInHtml: false,
     girocodeEnabled: false,
+    paypalInvoiceEnabled: false,
   };
   const withBools = (values: Record<string, unknown>) => {
     const out: Record<string, any> = { ...values };
@@ -47,6 +48,7 @@
     postalCityFormat: "auto",
     invoiceFallbackLocale: "",
     creditNoteNumbering: "shared",
+    paypalMode: "sandbox",
     ...withBools(initialSettings as Record<string, unknown>),
   } as Record<string, any>);
 
@@ -71,6 +73,33 @@
   let requestedSection = $derived(page.url.searchParams.get("section") || "company");
   let section = $derived(requestedSection === "security" && demoMode ? "company" : requestedSection);
   let canUpdateSettings = $derived(true); // TODO: user permissions
+  let paypalConfigured = $derived(String(settings.paypalConfigured) === "true");
+  let paypalFromEnv = $derived(String(settings.paypalConfigSource) === "env");
+  let paypalSecretSaved = $derived(String(settings.paypalSecretSet) === "true" && !settings.paypalSecretClear);
+  // The switch can be turned on together with entering new credentials.
+  let paypalReady = $derived(
+    paypalConfigured || Boolean(String(settings.paypalClientId ?? "").trim() && (String(settings.paypalSecret ?? "").trim() || paypalSecretSaved)),
+  );
+  let paypalTesting = $state(false);
+  let paypalTest = $state(null as null | { ok: boolean; invoicing?: boolean; error?: string });
+  function clearPaypalSecret() {
+    settings.paypalSecret = "";
+    settings.paypalSecretClear = true;
+  }
+  async function testPaypalConnection() {
+    paypalTesting = true;
+    paypalTest = null;
+    try {
+      const res = await fetch("/api/v1/settings/paypal/test", { method: "POST" });
+      paypalTest = await res.json();
+    } catch (err: any) {
+      paypalTest = { ok: false, error: err?.message || String(err) };
+    } finally {
+      paypalTesting = false;
+    }
+  }
+  let paypalWebhookConfigured = $derived(String(settings.paypalWebhookConfigured) === "true");
+  let paypalWebhookUrl = $derived(`${page.url.origin}/api/v1/public/webhooks/paypal`);
   let ibanInvalid = $derived(Boolean(settings.girocodeEnabled) && !isValidIban(settings.bankIban));
   let bicInvalid = $derived(Boolean(settings.girocodeEnabled) && Boolean(String(settings.bankBic ?? "").trim()) && !isValidBic(settings.bankBic));
 
@@ -134,6 +163,7 @@
           numberFormat: latest.numberFormat || "comma",
           postalCityFormat: latest.postalCityFormat || "auto",
           creditNoteNumbering: latest.creditNoteNumbering || "shared",
+          paypalMode: latest.paypalMode || "sandbox",
         };
         baselineSettings = { ...latest };
       }
@@ -674,6 +704,108 @@
                     </div>
                   {/if}
                 </label>
+              {/if}
+            </div>
+            <div class="border-base-300 rounded-box space-y-4 border p-4">
+              <label class="label flex cursor-pointer justify-start gap-4">
+                <input type="checkbox" class="checkbox" bind:checked={settings.paypalInvoiceEnabled} disabled={!canUpdateSettings || !paypalReady} />
+                <span class="label-text">{t("Create a PayPal invoice with QR code for each invoice")}</span>
+              </label>
+              <p class="text-xs opacity-70">
+                {t("When an invoice is sent, Invio creates a matching PayPal invoice and prints its payment link as a QR code. Payments are synced both ways: an invoice paid on PayPal is marked paid in Invio, and an invoice paid another way is marked paid on PayPal.")}
+              </p>
+              {#if paypalFromEnv}
+                <div class="alert alert-info text-sm">
+                  <CircleAlert size={16} />
+                  <span>{t("The PayPal credentials are set in the server's .env file (PAYPAL_CLIENT_ID, PAYPAL_SECRET), which takes precedence over the fields here.")}</span>
+                </div>
+              {:else}
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label class="form-control"
+                    ><div class="label">
+                      <span class="label-text">{t("PayPal Client ID")}</span>
+                    </div>
+                    <input type="text" autocomplete="off" class="input input-bordered w-full font-mono" bind:value={settings.paypalClientId} disabled={!canUpdateSettings} />
+                  </label>
+                  <label class="form-control"
+                    ><div class="label">
+                      <span class="label-text">{t("PayPal Secret")}</span>
+                    </div>
+                    <input
+                      type="password"
+                      autocomplete="new-password"
+                      class="input input-bordered w-full font-mono"
+                      bind:value={settings.paypalSecret}
+                      placeholder={paypalSecretSaved ? t("Saved – leave empty to keep it") : ""}
+                      disabled={!canUpdateSettings}
+                    />
+                    {#if paypalSecretSaved}
+                      <div class="label">
+                        <button type="button" class="link label-text-alt" onclick={clearPaypalSecret} disabled={!canUpdateSettings}>{t("Remove saved secret")}</button>
+                      </div>
+                    {/if}
+                  </label>
+                  <label class="form-control"
+                    ><div class="label">
+                      <span class="label-text">{t("Mode")}</span>
+                    </div>
+                    <select class="select select-bordered w-full" bind:value={settings.paypalMode} disabled={!canUpdateSettings}>
+                      <option value="sandbox">{t("Sandbox (test money)")}</option>
+                      <option value="live">{t("Live (real payments)")}</option>
+                    </select>
+                  </label>
+                  <label class="form-control"
+                    ><div class="label">
+                      <span class="label-text">{t("Webhook ID (optional)")}</span>
+                    </div>
+                    <input type="text" autocomplete="off" class="input input-bordered w-full font-mono" bind:value={settings.paypalWebhookId} disabled={!canUpdateSettings} />
+                  </label>
+                </div>
+                <p class="text-xs opacity-70">
+                  {t("Create a REST app in the PayPal developer dashboard and enable its Invoicing feature. The secret is stored on the server and never shown again.")}
+                </p>
+              {/if}
+              {#if paypalConfigured}
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                  <span>{t("PayPal connection")}:</span>
+                  {#if settings.paypalActiveMode === "live"}
+                    <span class="badge badge-success">{t("Live")}</span>
+                  {:else}
+                    <span class="badge badge-warning">{t("Sandbox")}</span>
+                  {/if}
+                  <button type="button" class="btn btn-xs btn-outline" onclick={testPaypalConnection} disabled={paypalTesting}>
+                    {paypalTesting ? t("Testing...") : t("Test connection")}
+                  </button>
+                </div>
+                {#if paypalTest}
+                  {#if !paypalTest.ok}
+                    <div class="alert alert-error text-sm">
+                      <CircleAlert size={16} />
+                      <span>{t("Connection failed")}: {paypalTest.error}</span>
+                    </div>
+                  {:else if !paypalTest.invoicing}
+                    <div class="alert alert-warning text-sm">
+                      <CircleAlert size={16} />
+                      <span>{t("Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.")}</span>
+                    </div>
+                  {:else}
+                    <div class="alert alert-success text-sm">
+                      <span>{t("Connected. Invoicing is enabled for this PayPal app.")}</span>
+                    </div>
+                  {/if}
+                {/if}
+                <div class="text-sm">
+                  <div class="opacity-70">{t("Webhook URL for your PayPal app (event: Invoicing)")}:</div>
+                  <code class="break-all">{paypalWebhookUrl}</code>
+                </div>
+                {#if !paypalWebhookConfigured}
+                  <div class="alert alert-info text-sm">
+                    <CircleAlert size={16} />
+                    <span>{t("No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.")}</span>
+                  </div>
+                {/if}
+              {:else if !paypalFromEnv}
+                <p class="text-xs opacity-70">{t("Save the credentials to test the connection.")}</p>
               {/if}
             </div>
             <label class="form-control"

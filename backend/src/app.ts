@@ -6,6 +6,8 @@ import { adminRoutes } from "./routes/admin.ts";
 import { publicRoutes } from "./routes/public.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { logWeasyPrintAvailability } from "./utils/weasyprint.ts";
+import { getPaypalConfig } from "./utils/paypal.ts";
+import { pollPaypalInvoices } from "./controllers/paypalSync.ts";
 import { ensureEnv, getAdminCredentials, getJwtSecret } from "./utils/env.ts";
 
 const SECURE_HEADERS_DISABLED = (Deno.env.get("SECURE_HEADERS_DISABLED") || "").toLowerCase() === "true";
@@ -65,6 +67,29 @@ try {
   }
 } catch (e) {
   console.warn("Demo reset scheduler could not be started:", e);
+}
+
+// PayPal: check open PayPal invoices regularly, as a fallback for missed
+// webhooks. PayPal can be configured later in the settings, so the timer
+// always runs and skips while PayPal is not set up.
+// PAYPAL_POLL_INTERVAL is in seconds (default 900, 0 = off).
+{
+  const seconds = Number(Deno.env.get("PAYPAL_POLL_INTERVAL") ?? "900");
+  if (Number.isFinite(seconds) && seconds > 0) {
+    const interval = Math.max(60, seconds);
+    setInterval(() => {
+      if (!getPaypalConfig()) return;
+      pollPaypalInvoices().catch((e) =>
+        console.error("PayPal polling failed:", e)
+      );
+    }, interval * 1000);
+    const config = getPaypalConfig();
+    console.log(
+      config
+        ? `PayPal (${config.mode}, from ${config.source}): checking open invoices every ${interval}s`
+        : `PayPal not configured; will check open invoices every ${interval}s once it is`,
+    );
+  }
 }
 
 // Middleware
