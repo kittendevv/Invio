@@ -445,5 +445,11 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Verbonden, maar deze PayPal-app mag geen facturen gebruiken. Schakel de functie Invoicing in voor de app in het PayPal-ontwikkelaarsdashboard.",
   "Connected. Invoicing is enabled for this PayPal app.": "Verbonden. Invoicing is ingeschakeld voor deze PayPal-app.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Geen webhook-ID ingesteld. PayPal-betalingen worden in plaats daarvan regelmatig opgevraagd, met vertraging.",
-  "Save the credentials to test the connection.": "Sla de gegevens op om de verbinding te testen."
+  "Save the credentials to test the connection.": "Sla de gegevens op om de verbinding te testen.",
+  "days until due": "dagen tot vervaldatum",
+  "due date": "vervaldatum",
+  "Placeholders": "Placeholders",
+  "Terms with a placeholder are left out when there is no due date.": "Voorwaarden met een placeholder worden weggelaten als er geen vervaldatum is.",
+  "Invoices are due after (days)": "Facturen vervallen na (dagen)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Nieuwe facturen krijgen een vervaldatum zoveel dagen na de factuurdatum. Laat leeg om vervaldatums handmatig in te stellen."
 }

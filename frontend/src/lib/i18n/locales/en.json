@@ -445,5 +445,11 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.",
   "Connected. Invoicing is enabled for this PayPal app.": "Connected. Invoicing is enabled for this PayPal app.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.",
-  "Save the credentials to test the connection.": "Save the credentials to test the connection."
+  "Save the credentials to test the connection.": "Save the credentials to test the connection.",
+  "days until due": "days until due",
+  "due date": "due date",
+  "Placeholders": "Placeholders",
+  "Terms with a placeholder are left out when there is no due date.": "Terms with a placeholder are left out when there is no due date.",
+  "Invoices are due after (days)": "Invoices are due after (days)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand."
 }

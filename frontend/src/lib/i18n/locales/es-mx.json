@@ -391,5 +391,11 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Conectado, pero esta app de PayPal no puede usar facturas. Activa la función Invoicing de la app en el panel de desarrolladores de PayPal.",
   "Connected. Invoicing is enabled for this PayPal app.": "Conectado. Invoicing está activado para esta app de PayPal.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "No hay ID de webhook. Los pagos de PayPal se consultan periódicamente, con retraso.",
-  "Save the credentials to test the connection.": "Guarda las credenciales para probar la conexión."
+  "Save the credentials to test the connection.": "Guarda las credenciales para probar la conexión.",
+  "days until due": "días hasta el vencimiento",
+  "due date": "fecha de vencimiento",
+  "Placeholders": "Marcadores",
+  "Terms with a placeholder are left out when there is no due date.": "Las condiciones con marcador se omiten cuando no hay fecha de vencimiento.",
+  "Invoices are due after (days)": "Las facturas vencen a los (días)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Las facturas nuevas reciben una fecha de vencimiento esta cantidad de días después de la fecha de emisión. Deja vacío para fijar las fechas de vencimiento a mano."
 }

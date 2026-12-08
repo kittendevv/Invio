@@ -1621,6 +1621,7 @@ adminRoutes.get(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1719,6 +1720,7 @@ adminRoutes.get(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1873,6 +1875,7 @@ adminRoutes.post(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -2035,6 +2038,7 @@ adminRoutes.get(
       bankIban: map.bankIban || "",
       bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };
@@ -2096,6 +2100,7 @@ adminRoutes.get(
       bankIban: map.bankIban || "",
       bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };
