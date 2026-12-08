@@ -43,6 +43,8 @@ export type InvoiceLabels = {
   paymentMethodsPrefix: string;
   bankAccountLabel: string;
   bankAccountPrefix: string;
+  girocodeLabel: string;
+  paypalLabel: string;
   paymentTermsLabel: string;
   notesHeading: string;
   thankYouNote: string;
@@ -100,6 +102,8 @@ const REQUIRED_KEYS = [
 "paymentMethodsPrefix",
 "bankAccountLabel",
 "bankAccountPrefix",
+"girocodeLabel",
+"paypalLabel",
 "paymentTermsLabel",
 "notesHeading",
 "thankYouNote",

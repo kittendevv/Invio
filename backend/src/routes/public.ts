@@ -13,6 +13,7 @@ import {
 import { generateUBLInvoiceXML } from "../utils/ubl.ts"; // legacy direct import (will be removed after deprecation window)
 import { generateInvoiceXML, listXMLProfiles } from "../utils/xmlProfiles.ts";
 import { resolveInDataRoot } from "../utils/dataPaths.ts";
+import { handlePaypalWebhook } from "../controllers/paypalSync.ts";
 import {
   contentTypeFromLogoPath,
   normalizeStoredLogoReference,
@@ -24,6 +25,24 @@ const publicRoutes = new Hono();
 function isSafeTemplateIdentifier(value: string): boolean {
   return /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(value);
 }
+
+// PayPal webhook. Each call is verified with PayPal before it is acted on,
+// and the invoice status is always re-read from PayPal's API.
+publicRoutes.post("/public/webhooks/paypal", async (c) => {
+  let event: unknown;
+  try {
+    event = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON" }, 400);
+  }
+  try {
+    const ok = await handlePaypalWebhook(c.req.raw.headers, event);
+    return ok ? c.json({ ok: true }) : c.json({ error: "Unverified" }, 401);
+  } catch (e) {
+    console.error("PayPal webhook failed:", e);
+    return c.json({ error: "Webhook handling failed" }, 500);
+  }
+});
 
 // Expose a lightweight public endpoint so unauthenticated clients can
 // detect whether the backend is running in demo (read-only) mode.
@@ -147,6 +166,10 @@ publicRoutes.get("/public/invoices/:share_token/pdf", async (c) => {
     logo: settingsMap.logo,
     paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
     bankAccount: settingsMap.bankAccount || "",
+    girocodeEnabled: settingsMap.girocodeEnabled || "",
+    bankAccountHolder: settingsMap.bankAccountHolder || "",
+    bankIban: settingsMap.bankIban || "",
+    bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
     dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
@@ -191,6 +214,8 @@ publicRoutes.get("/public/invoices/:share_token/pdf", async (c) => {
         dateFormat: settingsMap.dateFormat,
         numberFormat: settingsMap.numberFormat,
         locale: renderLocale,
+        // ?print=1: the template's print version (see buildInvoiceHTML)
+        print: c.req.query("print") === "1",
       },
     );
     // Detect embedded attachments for diagnostics
@@ -274,6 +299,10 @@ publicRoutes.get("/public/invoices/:share_token/html", async (c) => {
     logo: settingsMap.logo,
     paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
     bankAccount: settingsMap.bankAccount || "",
+    girocodeEnabled: settingsMap.girocodeEnabled || "",
+    bankAccountHolder: settingsMap.bankAccountHolder || "",
+    bankIban: settingsMap.bankIban || "",
+    bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
     dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
@@ -311,6 +340,8 @@ publicRoutes.get("/public/invoices/:share_token/html", async (c) => {
     settingsMap.dateFormat,
     settingsMap.numberFormat,
     renderLocale,
+    false,
+    c.req.query("print") === "1",
   );
   return new Response(html, {
     headers: {
@@ -356,6 +387,10 @@ publicRoutes.get("/public/invoices/:share_token/ubl.xml", async (c) => {
     logo: settingsMap.logo,
     paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
     bankAccount: settingsMap.bankAccount || "",
+    girocodeEnabled: settingsMap.girocodeEnabled || "",
+    bankAccountHolder: settingsMap.bankAccountHolder || "",
+    bankIban: settingsMap.bankIban || "",
+    bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
     dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
@@ -409,6 +444,10 @@ publicRoutes.get("/public/invoices/:share_token/xml", async (c) => {
     logo: settingsMap.logo,
     paymentMethods: settingsMap.paymentMethods || "Bank Transfer",
     bankAccount: settingsMap.bankAccount || "",
+    girocodeEnabled: settingsMap.girocodeEnabled || "",
+    bankAccountHolder: settingsMap.bankAccountHolder || "",
+    bankIban: settingsMap.bankIban || "",
+    bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
     dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
