@@ -169,6 +169,8 @@
       letter-spacing: 0.09em; color: var(--accent); margin-bottom: 5px;
     }
     .ft-val { color: var(--ink-2); font-size: 10px; line-height: 1.65; white-space: pre-line; }
+    .ft-qr { width: 28mm; padding-right: 0; text-align: center; }
+    .ft-qr img { width: 26mm; height: 26mm; display: block; margin: 0 auto 4px; }
 
     @media print {
       @page { size: A4; margin: 0; }
@@ -351,6 +353,13 @@
       <div class="ft-val">{{bankAccount}}</div>
     </div>
     {{/bankAccount}}
+    {{#girocodeUrl}}
+    <div class="ft-col ft-qr">
+      <div class="ft-cap">GiroCode</div>
+      <img src="{{girocodeUrl}}" alt="GiroCode" />
+      <div class="ft-val">{{labels.girocodeLabel}}</div>
+    </div>
+    {{/girocodeUrl}}
   </div>
 
 </div><!-- /wrap -->
