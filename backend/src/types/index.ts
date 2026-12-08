@@ -167,6 +167,11 @@ export interface BusinessSettings {
   logo?: string;
   paymentMethods?: string;
   bankAccount?: string;
+  // GiroCode (EPC QR) for SEPA transfers
+  girocodeEnabled?: boolean | string;
+  bankAccountHolder?: string;
+  bankIban?: string;
+  bankBic?: string;
   paymentTerms?: string;
   defaultNotes?: string;
   locale?: string;
@@ -466,6 +471,13 @@ export interface TemplateContext {
   paymentTerms?: string;
   paymentMethods?: string;
   bankAccount?: string;
+  // SVG data URL of the GiroCode, when enabled and applicable
+  girocodeUrl?: string;
+  girocodeLogoUrl?: string;
+  // PayPal invoice payment link and its QR code, while payable
+  paypalPayUrl?: string;
+  paypalQrUrl?: string;
+  paypalLogoUrl?: string;
 
   // Notes
   notes?: string;

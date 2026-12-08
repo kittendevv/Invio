@@ -242,6 +242,24 @@ function ensureUserColumns(database: DB): void {
   addColumnIfMissing(database, "users", "oidc_subject", "TEXT");
 }
 
+// Links an invoice to the PayPal invoice created for it. No foreign key: the
+// row has to outlive a deleted invoice so the PayPal side can be cancelled.
+function ensurePaypalInvoicesTable(database: DB): void {
+  database.execute(`
+    CREATE TABLE IF NOT EXISTS paypal_invoices (
+      invoice_id TEXT PRIMARY KEY,
+      paypal_id TEXT NOT NULL,
+      payer_url TEXT,
+      status TEXT NOT NULL,
+      amount TEXT NOT NULL,
+      currency TEXT NOT NULL,
+      paypal_number TEXT NOT NULL,
+      last_error TEXT,
+      updated_at TEXT NOT NULL
+    )
+  `);
+}
+
 function ensureStatusHistoryTable(database: DB): void {
   database.execute(`
     CREATE TABLE IF NOT EXISTS invoice_status_history (
@@ -524,6 +542,7 @@ function ensureSchemaUpgrades(database: DB): void {
     ensureInvoiceItemColumns(database);
     ensureUserColumns(database);
     ensureStatusHistoryTable(database);
+    ensurePaypalInvoicesTable(database);
   } catch (e) {
     console.warn("Schema upgrade check failed:", e);
   }

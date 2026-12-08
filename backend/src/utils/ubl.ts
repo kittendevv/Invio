@@ -8,6 +8,11 @@
 
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
 import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import {
+  bankAccountOneLine,
+  parseBankAccount,
+  taxRegistration,
+} from "./xmlIdentifiers.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -132,6 +137,12 @@ export function generateUBLInvoiceXML(
   // satisfy the EN 16931 calculation rules
   const totals = computeXmlTotals(invoice);
 
+  // VAT IDs need their country prefix; a national tax number (FC) is only
+  // known for the seller (BT-32)
+  const sellerTax = taxRegistration(business.companyTaxId, sellerAddress.countryCode);
+  const buyerTax = taxRegistration(invoice.customer.taxId, buyerAddress.countryCode);
+  const buyerVatId = buyerTax?.scheme === "VA" ? buyerTax.id : undefined;
+
   // Header with Note in correct position (before DocumentCurrencyCode)
   const notes = invoice.notes || business.defaultNotes;
   const header = [
@@ -171,7 +182,7 @@ export function generateUBLInvoiceXML(
         ${sellerAddress.postalZone ? `<cbc:PostalZone>${xmlEscape(sellerAddress.postalZone)}</cbc:PostalZone>` : ""}
         <cac:Country><cbc:IdentificationCode>${xmlEscape(sellerAddress.countryCode || "US")}</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>
-      ${business.companyTaxId ? `<cac:PartyTaxScheme><cbc:CompanyID>${xmlEscape(business.companyTaxId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      ${sellerTax ? `<cac:PartyTaxScheme><cbc:CompanyID>${xmlEscape(sellerTax.id)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>${sellerTax.scheme === "VA" ? "VAT" : "FC"}</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>${xmlEscape(business.companyName)}</cbc:RegistrationName>
         ${business.companyTaxId ? `<cbc:CompanyID>${xmlEscape(business.companyTaxId)}</cbc:CompanyID>` : ""}
@@ -198,7 +209,7 @@ export function generateUBLInvoiceXML(
         ${buyer.region ? `<cbc:CountrySubentity>${xmlEscape(buyer.region)}</cbc:CountrySubentity>` : ""}
         <cac:Country><cbc:IdentificationCode>${xmlEscape(buyerAddress.countryCode || "US")}</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>
-      ${buyer.taxId ? `<cac:PartyTaxScheme><cbc:CompanyID>${xmlEscape(buyer.taxId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      ${buyerVatId ? `<cac:PartyTaxScheme><cbc:CompanyID>${xmlEscape(buyerVatId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
       <cac:PartyLegalEntity><cbc:RegistrationName>${xmlEscape(buyer.name)}</cbc:RegistrationName></cac:PartyLegalEntity>
       ${(buyer.phone || buyer.email) ? `
       <cac:Contact>
@@ -208,12 +219,16 @@ export function generateUBLInvoiceXML(
     </cac:Party>
   </cac:AccountingCustomerParty>`;
 
-  // Payment means
-  const paymentMeans = business.bankAccount ? `
+  // Payment means: the bank account setting is free text, so a SEPA transfer
+  // (58) carries the IBAN found in it, otherwise the text itself (30)
+  const account = parseBankAccount(business.bankAccount);
+  const accountId = account.iban ||
+    (business.bankAccount?.trim() ? bankAccountOneLine(business.bankAccount) : "");
+  const paymentMeans = accountId ? `
   <cac:PaymentMeans>
-    <cbc:PaymentMeansCode>30</cbc:PaymentMeansCode>
+    <cbc:PaymentMeansCode>${account.iban ? "58" : "30"}</cbc:PaymentMeansCode>
     ${dueDate ? `<cbc:PaymentDueDate>${dueDate}</cbc:PaymentDueDate>` : ""}
-    <cac:PayeeFinancialAccount><cbc:ID>${xmlEscape(business.bankAccount)}</cbc:ID></cac:PayeeFinancialAccount>
+    <cac:PayeeFinancialAccount><cbc:ID>${xmlEscape(accountId)}</cbc:ID>${account.iban && account.bic ? `<cac:FinancialInstitutionBranch><cbc:ID>${xmlEscape(account.bic)}</cbc:ID></cac:FinancialInstitutionBranch>` : ""}</cac:PayeeFinancialAccount>
   </cac:PaymentMeans>` : "";
 
   const paymentTermsXml = (business.paymentTerms || invoice.paymentTerms) ? `

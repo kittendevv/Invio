@@ -33,6 +33,8 @@
   "paymentMethodsPrefix": "Methoden:",
   "bankAccountLabel": "Bankrekening",
   "bankAccountPrefix": "Bank:",
+  "girocodeLabel": "Scan om te betalen met je bank-app",
+  "paypalLabel": "Scan om met PayPal te betalen",
   "paymentTermsLabel": "Betalingsvoorwaarden",
   "notesHeading": "Notities",
   "thankYouNote": "Bedankt voor uw bedrijf!",

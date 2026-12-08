@@ -289,6 +289,17 @@
         max-width: 260px;
         margin-left: 16px;
       }
+      /* Payment QR codes: GiroCode on the left, PayPal on the right */
+      .pay-codes { width: 100%; border-collapse: collapse; margin-top: 16px; page-break-inside: avoid; }
+      .pay-codes td { width: 50%; vertical-align: top; padding: 0; border: none; background: none; }
+      .pay-codes td.pay-codes-left { text-align: left; }
+      .pay-codes td.pay-codes-right { text-align: right; }
+      .pay-code { display: inline-block; width: 34mm; text-align: center; }
+      .pay-code .pay-logo { height: 5mm; width: auto; display: block; margin: 1mm auto 1mm; }
+      .pay-code .pay-logo-girocode { height: 3mm; margin: 2mm auto 2mm; }
+      .pay-code a { display: block; }
+      .pay-code .pay-qr { width: 26mm; height: 26mm; display: block; margin: 0 auto; }
+      .pay-code .pay-caption { font-size: 9px; line-height: 1.3; margin-top: 2px; }
     </style>
   </head>
   <body>
@@ -439,9 +450,32 @@
         <strong>{{labels.paymentMethodsLabel}}:</strong> {{paymentMethods}}
       </p>{{/paymentMethods}} {{#bankAccount}}<p>
         <strong>{{labels.bankAccountLabel}}:</strong> {{bankAccount}}
-      </p>{{/bankAccount}} {{#companyTaxId}}<p>
+      </p>{{/bankAccount}}{{#companyTaxId}}<p>
         {{labels.taxIdLabel}}: {{companyTaxId}}
       </p>{{/companyTaxId}}
     </div>
+
+    <table class="pay-codes">
+      <tr>
+        <td class="pay-codes-left">
+          {{#girocodeUrl}}
+          <div class="pay-code">
+            <img class="pay-logo pay-logo-girocode" src="{{girocodeLogoUrl}}" alt="GiroCode" />
+            <img class="pay-qr" src="{{girocodeUrl}}" alt="GiroCode" />
+            <div class="pay-caption">{{labels.girocodeLabel}}</div>
+          </div>
+          {{/girocodeUrl}}
+        </td>
+        <td class="pay-codes-right">
+          {{#paypalQrUrl}}
+          <div class="pay-code">
+            <img class="pay-logo" src="{{paypalLogoUrl}}" alt="PayPal" />
+            <a href="{{paypalPayUrl}}"><img class="pay-qr" src="{{paypalQrUrl}}" alt="PayPal" /></a>
+            <div class="pay-caption">{{labels.paypalLabel}}</div>
+          </div>
+          {{/paypalQrUrl}}
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

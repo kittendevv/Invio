@@ -33,6 +33,8 @@
   "paymentMethodsPrefix": "Начини:",
   "bankAccountLabel": "Банкова сметка",
   "bankAccountPrefix": "Банка:",
+  "girocodeLabel": "Сканирайте, за да платите с банковото си приложение",
+  "paypalLabel": "Сканирайте, за да платите с PayPal",
   "paymentTermsLabel": "Условия за плащане",
   "notesHeading": "Бележки",
   "thankYouNote": "Благодарим ви за доверието!",
