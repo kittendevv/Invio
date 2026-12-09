@@ -27,3 +27,11 @@ Deno.test("es-MX invoice labels use Mexican terminology", () => {
 Deno.test("es-MX is an explicit invoice locale", () => {
   assert(availableInvoiceLocales().includes("es-mx"));
 });
+
+Deno.test("ar invoice labels are available", () => {
+  const { locale, labels } = getInvoiceLabels("ar");
+
+  assertEquals(locale, "ar");
+  assertEquals(labels.invoiceTitle, "فاتورة");
+  assert(availableInvoiceLocales().includes("ar"));
+});

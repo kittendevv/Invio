@@ -7,6 +7,7 @@ import esCoRaw from "./locales/es-co.json" with { type: "json" };
 import esMxRaw from "./locales/es-mx.json" with { type: "json" };
 import esArRaw from "./locales/es-ar.json" with { type: "json" };
 import bgRaw from "./locales/bg.json" with { type: "json" };
+import arRaw from "./locales/ar.json" with { type: "json" };
 
 export type InvoiceLabels = {
   invoiceTitle: string;
@@ -152,6 +153,7 @@ const catalogs: Record<string, InvoiceLabels> = Object.freeze({
   es: coerceLabels("es", esCoRaw), // alias for es-co
   "es-ar": coerceLabels("es-ar", esArRaw),
   bg: coerceLabels("bg", bgRaw),
+  ar: coerceLabels("ar", arRaw),
 });
 
 function normalizeLocale(locale?: string): string {
