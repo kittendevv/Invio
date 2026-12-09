@@ -179,6 +179,18 @@ function normalizeTaxSettingsPayload(data: Record<string, unknown>) {
       ? "total"
       : "line";
   }
+
+  // defaultTaxMode: tax mode new invoices/quotes start with, "invoice" | "line"
+  if (data && Object.prototype.hasOwnProperty.call(data, "defaultTaxMode")) {
+    const v = String(
+      (data as Record<string, unknown>)["defaultTaxMode"] ?? "",
+    )
+      .toLowerCase()
+      .trim();
+    (data as Record<string, unknown>)["defaultTaxMode"] = v === "line"
+      ? "line"
+      : "invoice";
+  }
 }
 
 function normalizeLocaleSettingPayload(data: Record<string, unknown>) {

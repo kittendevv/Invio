@@ -445,5 +445,7 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Verbonden, maar deze PayPal-app mag geen facturen gebruiken. Schakel de functie Invoicing in voor de app in het PayPal-ontwikkelaarsdashboard.",
   "Connected. Invoicing is enabled for this PayPal app.": "Verbonden. Invoicing is ingeschakeld voor deze PayPal-app.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Geen webhook-ID ingesteld. PayPal-betalingen worden in plaats daarvan regelmatig opgevraagd, met vertraging.",
-  "Save the credentials to test the connection.": "Sla de gegevens op om de verbinding te testen."
+  "Save the credentials to test the connection.": "Sla de gegevens op om de verbinding te testen.",
+  "Default Tax Mode": "Standaard belastingmodus",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Belastingmodus voor nieuwe facturen en offertes. Bij belasting per regel krijgen nieuwe regels het tarief van hun product of het standaardtarief."
 }

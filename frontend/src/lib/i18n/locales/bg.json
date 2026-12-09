@@ -392,5 +392,7 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Свързано, но това PayPal приложение няма право да използва фактури. Активирайте функцията Invoicing за приложението в портала за разработчици на PayPal.",
   "Connected. Invoicing is enabled for this PayPal app.": "Свързано. Invoicing е активиран за това PayPal приложение.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Няма зададен webhook ID. Плащанията в PayPal се проверяват периодично, със забавяне.",
-  "Save the credentials to test the connection.": "Запазете данните, за да тествате връзката."
+  "Save the credentials to test the connection.": "Запазете данните, за да тествате връзката.",
+  "Default Tax Mode": "Режим на данък по подразбиране",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Режим на данък за нови фактури и оферти. При данък на ред новите редове получават данъчната ставка на продукта или ставката по подразбиране."
 }

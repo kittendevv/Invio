@@ -445,5 +445,7 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Bağlandı, ancak bu PayPal uygulaması fatura kullanamıyor. PayPal geliştirici panelinde uygulama için Invoicing özelliğini etkinleştirin.",
   "Connected. Invoicing is enabled for this PayPal app.": "Bağlandı. Bu PayPal uygulaması için Invoicing etkin.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Webhook ID ayarlanmadı. PayPal ödemeleri bunun yerine düzenli aralıklarla, gecikmeli olarak sorgulanır.",
-  "Save the credentials to test the connection.": "Bağlantıyı test etmek için kimlik bilgilerini kaydedin."
+  "Save the credentials to test the connection.": "Bağlantıyı test etmek için kimlik bilgilerini kaydedin.",
+  "Default Tax Mode": "Varsayılan Vergi Modu",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Yeni faturalar ve teklifler için vergi modu. Satır bazında vergide yeni satırlar ürünün vergi oranını veya varsayılan vergi oranını alır."
 }

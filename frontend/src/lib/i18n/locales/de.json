@@ -64,7 +64,7 @@
   "Date Format": "Datumsformat",
   "Default": "Standard",
   "Default Notes": "Standardnotizen",
-  "Default Prices Include Tax": "Standardpreise enthalten Steuern",
+  "Default Prices Include Tax": "Preise standardmäßig inkl. Steuer",
   "Default Tax Rate": "Standardsteuersatz",
   "Delete": "Löschen",
   "Delete User": "Benutzer löschen",
@@ -445,5 +445,7 @@
   "Connected, but this PayPal app may not use invoices. Enable the Invoicing feature for the app in the PayPal developer dashboard.": "Verbunden, aber diese PayPal-App darf keine Rechnungen erstellen. Aktiviere im PayPal-Entwicklerportal die Funktion „Invoicing“ für die App.",
   "Connected. Invoicing is enabled for this PayPal app.": "Verbunden. Invoicing ist für diese PayPal-App aktiviert.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Keine Webhook-ID gesetzt. PayPal-Zahlungen werden stattdessen regelmäßig abgefragt, mit Verzögerung.",
-  "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen."
+  "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen.",
+  "Default Tax Mode": "Standard-Steuermodus",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Steuermodus für neue Rechnungen und Angebote. Bei Steuer pro Zeile erhalten neue Zeilen den Steuersatz ihres Produkts oder den Standardsteuersatz."
 }
