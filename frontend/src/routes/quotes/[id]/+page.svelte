@@ -7,6 +7,7 @@
   import { hasPermission } from "$lib/types";
   import { invoiceStatusLabel } from "$lib/i18n/mod";
   import { formatDate } from "$lib/utils/date";
+  import { renderPaymentTerms } from "$lib/utils/paymentTerms";
   import { quoteStatusBadge } from "$lib/utils/documentType";
 
   let { data, form } = $props();
@@ -212,7 +213,7 @@
     </div>
     <div class="space-y-4">
       <div><span class="mr-1 opacity-70">{t("Email")}:</span> {quote.customer?.email || ""}</div>
-      <div><span class="mr-1 opacity-70">{t("Payment Terms")}:</span> {quote.paymentTerms || "-"}</div>
+      <div><span class="mr-1 opacity-70">{t("Payment Terms")}:</span> {renderPaymentTerms(quote.paymentTerms, quote.issueDate, quote.dueDate, getLoc()?.dateFormat) || "-"}</div>
       {#if quote.notes}
         <div class="whitespace-pre-line"><span class="mr-1 opacity-70">{t("Notes")}:</span> {quote.notes}</div>
       {/if}

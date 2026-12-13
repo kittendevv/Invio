@@ -10,6 +10,7 @@
   import { hasPermission } from "$lib/types";
   import { formatPostalCityLine } from "$lib/address";
   import { formatDate } from "$lib/utils/date";
+  import { renderPaymentTerms } from "$lib/utils/paymentTerms";
   import { isCreditNote } from "$lib/utils/documentType";
   import { taxModeOf, taxRatesOf } from "$lib/utils/lineTaxes";
 
@@ -556,7 +557,7 @@
       </div>
       <div>
         <span class="mr-1 opacity-70">{t("Payment Terms")}:</span>
-        <span class="font-medium">{invoice.paymentTerms || "-"}</span>
+        <span class="font-medium">{renderPaymentTerms(invoice.paymentTerms, invoice.issueDate, invoice.dueDate, getLoc()?.dateFormat) || "-"}</span>
       </div>
 
       <div class="pt-2 opacity-70">

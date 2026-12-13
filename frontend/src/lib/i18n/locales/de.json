@@ -446,6 +446,12 @@
   "Connected. Invoicing is enabled for this PayPal app.": "Verbunden. Invoicing ist für diese PayPal-App aktiviert.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Keine Webhook-ID gesetzt. PayPal-Zahlungen werden stattdessen regelmäßig abgefragt, mit Verzögerung.",
   "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen.",
+  "days until due": "Tage bis zur Fälligkeit",
+  "due date": "Fälligkeitsdatum",
+  "Placeholders": "Platzhalter",
+  "Terms with a placeholder are left out when there is no due date.": "Bedingungen mit Platzhalter entfallen, wenn kein Fälligkeitsdatum gesetzt ist.",
+  "Invoices are due after (days)": "Rechnungen sind fällig nach (Tagen)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Neue Rechnungen erhalten ein Fälligkeitsdatum so viele Tage nach dem Rechnungsdatum. Leer lassen, um Fälligkeitsdaten von Hand festzulegen."
   "Default Tax Mode": "Standard-Steuermodus",
   "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Steuermodus für neue Rechnungen und Angebote. Bei Steuer pro Zeile erhalten neue Zeilen den Steuersatz ihres Produkts oder den Standardsteuersatz."
 }

@@ -446,6 +446,12 @@
   "Connected. Invoicing is enabled for this PayPal app.": "Bağlandı. Bu PayPal uygulaması için Invoicing etkin.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Webhook ID ayarlanmadı. PayPal ödemeleri bunun yerine düzenli aralıklarla, gecikmeli olarak sorgulanır.",
   "Save the credentials to test the connection.": "Bağlantıyı test etmek için kimlik bilgilerini kaydedin.",
+  "days until due": "vadeye kalan gün",
+  "due date": "vade tarihi",
+  "Placeholders": "Yer tutucular",
+  "Terms with a placeholder are left out when there is no due date.": "Yer tutucu içeren koşullar, vade tarihi yoksa gösterilmez.",
+  "Invoices are due after (days)": "Faturaların vadesi (gün)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Yeni faturalara düzenleme tarihinden bu kadar gün sonrası vade tarihi olarak atanır. Vade tarihlerini elle girmek için boş bırakın."
   "Default Tax Mode": "Varsayılan Vergi Modu",
   "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Yeni faturalar ve teklifler için vergi modu. Satır bazında vergide yeni satırlar ürünün vergi oranını veya varsayılan vergi oranını alır."
 }
