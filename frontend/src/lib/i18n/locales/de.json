@@ -446,6 +446,8 @@
   "Connected. Invoicing is enabled for this PayPal app.": "Verbunden. Invoicing ist für diese PayPal-App aktiviert.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Keine Webhook-ID gesetzt. PayPal-Zahlungen werden stattdessen regelmäßig abgefragt, mit Verzögerung.",
   "Save the credentials to test the connection.": "Speichere die Zugangsdaten, um die Verbindung zu testen.",
+  "Invalid date": "Ungültiges Datum",
+  "Open calendar": "Kalender öffnen"
   "days until due": "Tage bis zur Fälligkeit",
   "due date": "Fälligkeitsdatum",
   "Placeholders": "Platzhalter",

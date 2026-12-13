@@ -446,6 +446,8 @@
   "Connected. Invoicing is enabled for this PayPal app.": "Bağlandı. Bu PayPal uygulaması için Invoicing etkin.",
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Webhook ID ayarlanmadı. PayPal ödemeleri bunun yerine düzenli aralıklarla, gecikmeli olarak sorgulanır.",
   "Save the credentials to test the connection.": "Bağlantıyı test etmek için kimlik bilgilerini kaydedin.",
+  "Invalid date": "Geçersiz tarih",
+  "Open calendar": "Takvimi aç"
   "days until due": "vadeye kalan gün",
   "due date": "vade tarihi",
   "Placeholders": "Yer tutucular",
