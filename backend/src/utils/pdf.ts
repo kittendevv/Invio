@@ -487,7 +487,7 @@ function buildContext(
       : undefined,
     discountPercentage: invoice.discountPercentage || undefined,
     taxRate: invoice.taxRate || undefined,
-    taxAmount: invoice.taxAmount > 0
+    taxAmount: invoice.taxAmount !== 0
       ? formatMoney(invoice.taxAmount, currency, numberFormat || "comma")
       : undefined,
     total: formatMoney(invoice.total, currency, numberFormat || "comma"),
@@ -502,7 +502,8 @@ function buildContext(
 
     // Flags
     hasDiscount: invoice.discountAmount > 0,
-    hasTax: invoice.taxAmount > 0,
+    // Tax can be negative when credit lines outweigh the rest
+    hasTax: invoice.taxAmount !== 0,
 
     // Payment
     paymentTerms: invoice.paymentTerms || settings?.paymentTerms || undefined,
