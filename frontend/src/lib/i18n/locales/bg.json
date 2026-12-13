@@ -399,4 +399,6 @@
   "Terms with a placeholder are left out when there is no due date.": "Условията със заместител се пропускат, когато няма падеж.",
   "Invoices are due after (days)": "Фактурите са дължими след (дни)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Новите фактури получават падеж толкова дни след датата на издаване. Оставете празно, за да задавате падежите ръчно."
+  "Default Tax Mode": "Режим на данък по подразбиране",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Режим на данък за нови фактури и оферти. При данък на ред новите редове получават данъчната ставка на продукта или ставката по подразбиране."
 }

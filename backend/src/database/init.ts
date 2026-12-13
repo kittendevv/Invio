@@ -998,7 +998,8 @@ export interface CalculatedTotals {
   total: number;
 }
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
+// Round half away from zero, so a credit line mirrors the matching charge
+const r2 = (n: number) => Math.sign(n) * Math.round(Math.abs(n) * 100) / 100;
 
 export function calculateInvoiceTotals(
   items: Array<{ quantity: number; unitPrice: number }>,
@@ -1019,7 +1020,7 @@ export function calculateInvoiceTotals(
   if (discountPercentage > 0) {
     finalDiscount = subtotal * (discountPercentage / 100);
   }
-  finalDiscount = Math.min(Math.max(finalDiscount, 0), subtotal);
+  finalDiscount = Math.min(Math.max(finalDiscount, 0), Math.max(subtotal, 0));
 
   let taxAmount = 0;
   let total = 0;
@@ -1039,10 +1040,8 @@ export function calculateInvoiceTotals(
     let sumTax = 0,
       sumTotal = 0;
     for (let i = 0; i < lineGrosses.length; i++) {
-      const afterDiscount = Math.max(
-        0,
-        lineGrosses[i] - (lineDiscounts[i] || 0),
-      );
+      // Negative lines (credits, price reductions) reduce the total
+      const afterDiscount = lineGrosses[i] - (lineDiscounts[i] || 0);
       if (pricesIncludeTax) {
         const net = rate > 0 ? afterDiscount / (1 + rate) : afterDiscount;
         sumTax += r2(afterDiscount - net);

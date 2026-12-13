@@ -452,4 +452,6 @@
   "Terms with a placeholder are left out when there is no due date.": "Voorwaarden met een placeholder worden weggelaten als er geen vervaldatum is.",
   "Invoices are due after (days)": "Facturen vervallen na (dagen)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Nieuwe facturen krijgen een vervaldatum zoveel dagen na de factuurdatum. Laat leeg om vervaldatums handmatig in te stellen."
+  "Default Tax Mode": "Standaard belastingmodus",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Belastingmodus voor nieuwe facturen en offertes. Bij belasting per regel krijgen nieuwe regels het tarief van hun product of het standaardtarief."
 }
