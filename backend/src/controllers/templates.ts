@@ -344,6 +344,131 @@ export const loadTemplateFromFile = async (
   }
 };
 
+/**
+ * Evaluates the condition of a template {{#if ...}} block against the render
+ * context. Supported:
+ *   - values: variable paths (status, customer.name), "strings" or 'strings',
+ *     numbers, true, false, null
+ *   - comparisons: == != < > <= >=  (< > <= >= compare numerically)
+ *   - not, and, or, and parentheses; precedence not > and > or
+ * A bare value is true when it is set (empty strings, 0 and empty lists are
+ * false), like {{#key}} sections. A condition that can't be parsed is false.
+ */
+export const evaluateCondition = (
+  condition: string,
+  ctx: Record<string, unknown>,
+): boolean => {
+  const tokenRe =
+    /\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?\d+(?:\.\d+)?(?![\w.])|==|!=|<=|>=|<|>|\(|\)|[A-Za-z_$][\w$]*(?:\.[\w$]+)*)\s*/y;
+  const tokens: string[] = [];
+  let pos = 0;
+  while (pos < condition.length) {
+    tokenRe.lastIndex = pos;
+    const m = tokenRe.exec(condition);
+    if (!m) {
+      if (condition.slice(pos).trim() === "") break;
+      console.warn(`Template: can't parse condition "${condition}"`);
+      return false;
+    }
+    tokens.push(m[1]);
+    pos = tokenRe.lastIndex;
+  }
+
+  let i = 0;
+  const peek = () => tokens[i];
+  const fail = (): never => {
+    throw new SyntaxError(`can't parse condition "${condition}"`);
+  };
+
+  const truthy = (v: unknown) => Array.isArray(v) ? v.length > 0 : Boolean(v);
+
+  const value = (): unknown => {
+    const t = tokens[i++];
+    if (t === undefined) return fail();
+    if (/^["']/.test(t)) return t.slice(1, -1).replace(/\\(.)/g, "$1");
+    if (/^-?\d/.test(t)) return Number(t);
+    if (t === "true") return true;
+    if (t === "false") return false;
+    if (t === "null") return null;
+    if (/^[A-Za-z_$]/.test(t) && !["and", "or", "not"].includes(t)) {
+      return t.split(".").reduce<unknown>(
+        (acc, key) =>
+          acc && typeof acc === "object" &&
+            key in (acc as Record<string, unknown>)
+            ? (acc as Record<string, unknown>)[key]
+            : undefined,
+        ctx,
+      );
+    }
+    return fail();
+  };
+
+  const compare = (a: unknown, op: string, b: unknown): boolean => {
+    if (op === "==" || op === "!=") {
+      const norm = (v: unknown) => v === undefined ? null : v;
+      const [x, y] = [norm(a), norm(b)];
+      const equal = x === null || y === null
+        ? x === y
+        : typeof x === "number" || typeof y === "number"
+        ? Number(x) === Number(y)
+        : String(x) === String(y);
+      return op === "==" ? equal : !equal;
+    }
+    const [x, y] = [Number(a), Number(b)];
+    if (Number.isNaN(x) || Number.isNaN(y)) return false;
+    if (op === "<") return x < y;
+    if (op === ">") return x > y;
+    if (op === "<=") return x <= y;
+    return x >= y;
+  };
+
+  const unary = (): boolean => {
+    if (peek() === "not") {
+      i++;
+      return !unary();
+    }
+    if (peek() === "(") {
+      i++;
+      const r = orExpr();
+      if (tokens[i++] !== ")") fail();
+      return r;
+    }
+    const left = value();
+    if (["==", "!=", "<", ">", "<=", ">="].includes(peek())) {
+      const op = tokens[i++];
+      return compare(left, op, value());
+    }
+    return truthy(left);
+  };
+
+  const andExpr = (): boolean => {
+    let r = unary();
+    while (peek() === "and") {
+      i++;
+      r = unary() && r;
+    }
+    return r;
+  };
+
+  const orExpr = (): boolean => {
+    let r = andExpr();
+    while (peek() === "or") {
+      i++;
+      r = andExpr() || r;
+    }
+    return r;
+  };
+
+  try {
+    const result = orExpr();
+    if (i < tokens.length) fail();
+    return result;
+  } catch (error) {
+    console.warn(`Template: ${(error as Error).message}`);
+    return false;
+  }
+};
+
 export const renderTemplate = (
   templateHtml: string,
   data: Record<string, unknown>,
@@ -378,7 +503,8 @@ export const renderTemplate = (
   });
 
   const renderBlocks = (tpl: string, ctx: Record<string, unknown>): string => {
-    const blockRe = /\{\{#([^}]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g;
+    // {{#if ...}} blocks are conditions, handled by renderIfs
+    const blockRe = /\{\{#(?!if\s)([^}]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g;
     let result = tpl;
     let match: RegExpExecArray | null;
     // Iterate until no blocks remain
@@ -431,8 +557,40 @@ export const renderTemplate = (
     });
   };
 
+  // {{#if cond}}...{{else if cond}}...{{else}}...{{/if}}. Innermost blocks
+  // are resolved first, so a body never holds another if block when it is
+  // split into its branches. Runs after renderBlocks: ifs inside a section
+  // were already rendered with the section item's fields in scope.
+  const renderIfs = (tpl: string, ctx: Record<string, unknown>): string => {
+    const ifRe =
+      /\{\{#if\s+([^}]*)\}\}((?:(?!\{\{#if\s)[\s\S])*?)\{\{\/if\s*\}\}/;
+    let result = tpl;
+    let match: RegExpExecArray | null;
+    while ((match = ifRe.exec(result)) !== null) {
+      const [full, firstCondition, body] = match;
+      const conditions: (string | null)[] = [firstCondition];
+      const branches: string[] = [];
+      const elseRe = /\{\{else(?:\s+if\s+([^}]*))?\s*\}\}/g;
+      let last = 0;
+      let elseMatch: RegExpExecArray | null;
+      while ((elseMatch = elseRe.exec(body)) !== null) {
+        branches.push(body.slice(last, elseMatch.index));
+        conditions.push(elseMatch[1] ?? null);
+        last = elseMatch.index + elseMatch[0].length;
+      }
+      branches.push(body.slice(last));
+      const chosen = conditions.findIndex((c) =>
+        c === null || evaluateCondition(c, ctx)
+      );
+      const replacement = chosen === -1 ? "" : branches[chosen];
+      result = result.slice(0, match.index) + replacement +
+        result.slice(match.index + full.length);
+    }
+    return result;
+  };
+
   const renderAll = (tpl: string, ctx: Record<string, unknown>): string => {
-    const withBlocks = renderBlocks(tpl, ctx);
+    const withBlocks = renderIfs(renderBlocks(tpl, ctx), ctx);
     const withTriple = renderTriple(withBlocks, ctx);
     return renderVars(withTriple, ctx);
   };
