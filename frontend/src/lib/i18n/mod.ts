@@ -7,6 +7,7 @@ import esMessages from "./locales/es-co.json" with { type: "json" };
 import esMxMessages from "./locales/es-mx.json" with { type: "json" };
 import esArMessages from "./locales/es-ar.json" with { type: "json" };
 import bgMessages from "./locales/bg.json" with { type: "json" };
+import arMessages from "./locales/ar.json" with { type: "json" };
 
 export type UiMessages = Record<string, string>;
 export type TranslateParams = Record<string, string | number>;
@@ -21,6 +22,7 @@ const catalogs: Record<string, UiMessages> = {
   "es-mx": esMxMessages as UiMessages,
   "es-ar": esArMessages as UiMessages,
   bg: bgMessages as UiMessages,
+  ar: arMessages as UiMessages,
 };
 
 const DEFAULT_LOCALE = "en";
