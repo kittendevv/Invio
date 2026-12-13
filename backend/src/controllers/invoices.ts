@@ -75,7 +75,8 @@ function calculatePerLineTotals(
   pricesIncludeTax = false,
   _roundingMode: "line" | "total" = "line",
 ): PerLineCalc {
-  const r2 = (n: number) => Math.round(n * 100) / 100;
+  // Round half away from zero, so a credit line mirrors the matching charge
+  const r2 = (n: number) => Math.sign(n) * Math.round(Math.abs(n) * 100) / 100;
   const lineGrosses = items.map(
     (it) => (Number(it.quantity) || 0) * (Number(it.unitPrice) || 0),
   );
@@ -85,7 +86,10 @@ function calculatePerLineTotals(
   if (discountPercentage > 0) {
     finalDiscountAmount = subtotal * (discountPercentage / 100);
   }
-  finalDiscountAmount = Math.min(Math.max(finalDiscountAmount, 0), subtotal);
+  finalDiscountAmount = Math.min(
+    Math.max(finalDiscountAmount, 0),
+    Math.max(subtotal, 0),
+  );
 
   // Proportional discount per line to keep rounding consistent
   let distributed = 0;
@@ -107,7 +111,9 @@ function calculatePerLineTotals(
 
   for (let i = 0; i < items.length; i++) {
     const gross = lineGrosses[i] || 0;
-    const afterDiscount = Math.max(0, gross - (lineDiscounts[i] || 0));
+    // Lines may be negative (credits, buy-backs, price reductions): they
+    // reduce the taxable amount and VAT of their rate
+    const afterDiscount = gross - (lineDiscounts[i] || 0);
     const taxes = items[i].taxes || [];
     const rateSum =
       taxes.reduce((s, t) => s + (Number(t.percent) || 0), 0) / 100;
@@ -295,6 +301,23 @@ const snapshotParams = (s: ProductSnapshot) => [
 const toNullableNumber = (v: unknown): number | null =>
   v === null || v === undefined ? null : Number(v);
 
+/**
+ * Due date of a new invoice issued on `issueDate`: the issue date plus the
+ * "paymentDueDays" setting. Undefined when that setting is empty or invalid.
+ */
+export function defaultInvoiceDueDate(
+  issueDate: Date,
+  settings: Record<string, string>,
+): Date | undefined {
+  const raw = String(settings.paymentDueDays ?? "").trim();
+  if (!/^\d+$/.test(raw)) return undefined;
+  return new Date(Date.UTC(
+    issueDate.getUTCFullYear(),
+    issueDate.getUTCMonth(),
+    issueDate.getUTCDate() + Number(raw),
+  ));
+}
+
 export const createInvoice = (
   data: CreateInvoiceRequest,
   documentType: "invoice" | "quote" = "invoice",
@@ -387,7 +410,14 @@ export const createInvoice = (
 
   const now = new Date();
   const issueDate = data.issueDate ? new Date(data.issueDate) : now;
-  const dueDate = data.dueDate ? new Date(data.dueDate) : undefined;
+  // Without a due date in the request (API, imports) an invoice is due the
+  // configured number of days after its issue date; an empty string from the
+  // editor means "no due date"
+  const dueDate = data.dueDate
+    ? new Date(data.dueDate)
+    : data.dueDate === undefined && documentType === "invoice"
+    ? defaultInvoiceDueDate(issueDate, settings)
+    : undefined;
 
   // Get default settings for currency and payment terms
   const currency = data.currency || settings.currency || "USD";
@@ -1004,7 +1034,7 @@ export const updateInvoice = async (
           "line",
       );
     }
-  }
+    }
 
   const updatedAt = new Date();
 
@@ -1329,6 +1359,11 @@ export const duplicateInvoice = async (
   const newId = generateUUID();
   const newShare = generateShareToken();
   const now = new Date();
+  // A new invoice (also one made from a quote) is due the configured number
+  // of days from today instead of on the original's due date
+  const invoiceDueDate = documentType === "invoice"
+    ? defaultInvoiceDueDate(now, getSettings())
+    : undefined;
   // Start as draft with a draft invoice number; copy descriptive fields, totals will be recalculated from items
   const items = original.items || [];
   const pricesIncludeTax = Boolean((original as Invoice).pricesIncludeTax);
@@ -1382,7 +1417,9 @@ export const duplicateInvoice = async (
         original.customerId,
         now,
         // Nothing is due on a credit note, and the invoice's terms don't apply
-        resetDates ? null : (original.dueDate || null),
+        asCreditNote
+          ? null
+          : invoiceDueDate ?? (resetDates ? null : (original.dueDate || null)),
         original.currency,
         "draft",
         totals.subtotal,

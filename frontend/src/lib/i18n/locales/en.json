@@ -448,4 +448,12 @@
   "Save the credentials to test the connection.": "Save the credentials to test the connection.",
   "Invalid date": "Invalid date",
   "Open calendar": "Open calendar"
+  "days until due": "days until due",
+  "due date": "due date",
+  "Placeholders": "Placeholders",
+  "Terms with a placeholder are left out when there is no due date.": "Terms with a placeholder are left out when there is no due date.",
+  "Invoices are due after (days)": "Invoices are due after (days)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand."
+  "Default Tax Mode": "Default Tax Mode",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate."
 }

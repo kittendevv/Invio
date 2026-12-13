@@ -86,12 +86,15 @@ export function computeXmlTotals(invoice: InvoiceWithDetails): XmlTotals {
     const quantity = Number(item.quantity) || 0;
     const unitPrice = Number(item.unitPrice) || 0;
     const divisor = includeTax && rate > 0 ? 1 + rate / 100 : 1;
+    // The item price must not be negative (BR-27): a negative line (credit,
+    // price reduction) is written as a negative quantity at a positive price
+    const sign = unitPrice < 0 ? -1 : 1;
     return {
       item,
       rate,
       category: taxCategoryId(rate),
-      quantity,
-      netUnitPrice: r4(unitPrice / divisor),
+      quantity: sign * quantity,
+      netUnitPrice: r4((sign * unitPrice) / divisor),
       netAmount: r2((quantity * unitPrice) / divisor),
     };
   });

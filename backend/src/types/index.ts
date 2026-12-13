@@ -175,6 +175,7 @@ export interface BusinessSettings {
   paymentTerms?: string;
   defaultNotes?: string;
   locale?: string;
+  dateFormat?: string; // fills {DUE_DATE} in the payment terms of XML exports
 }
 
 // Normalized tax types

@@ -179,6 +179,18 @@ function normalizeTaxSettingsPayload(data: Record<string, unknown>) {
       ? "total"
       : "line";
   }
+
+  // defaultTaxMode: tax mode new invoices/quotes start with, "invoice" | "line"
+  if (data && Object.prototype.hasOwnProperty.call(data, "defaultTaxMode")) {
+    const v = String(
+      (data as Record<string, unknown>)["defaultTaxMode"] ?? "",
+    )
+      .toLowerCase()
+      .trim();
+    (data as Record<string, unknown>)["defaultTaxMode"] = v === "line"
+      ? "line"
+      : "invoice";
+  }
 }
 
 function normalizeLocaleSettingPayload(data: Record<string, unknown>) {
@@ -1621,6 +1633,7 @@ adminRoutes.get(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1719,6 +1732,7 @@ adminRoutes.get(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -1873,6 +1887,7 @@ adminRoutes.post(
       bankIban: settingsMap.bankIban || "",
       bankBic: settingsMap.bankBic || "",
       paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+      dateFormat: settingsMap.dateFormat,
       defaultNotes: settingsMap.defaultNotes || "",
       locale: settingsMap.locale || undefined,
     };
@@ -2035,6 +2050,7 @@ adminRoutes.get(
       bankIban: map.bankIban || "",
       bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };
@@ -2096,6 +2112,7 @@ adminRoutes.get(
       bankIban: map.bankIban || "",
       bankBic: map.bankBic || "",
       paymentTerms: map.paymentTerms || "Due in 30 days",
+      dateFormat: map.dateFormat,
       defaultNotes: map.defaultNotes || "",
       companyCountryCode: map.companyCountryCode || "",
     };

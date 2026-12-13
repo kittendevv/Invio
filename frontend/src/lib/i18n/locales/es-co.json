@@ -448,4 +448,12 @@
   "Save the credentials to test the connection.": "Guarda las credenciales para probar la conexión.",
   "Invalid date": "Fecha inválida",
   "Open calendar": "Abrir calendario"
+  "days until due": "días hasta el vencimiento",
+  "due date": "fecha de vencimiento",
+  "Placeholders": "Marcadores",
+  "Terms with a placeholder are left out when there is no due date.": "Las condiciones con marcador se omiten cuando no hay fecha de vencimiento.",
+  "Invoices are due after (days)": "Las facturas vencen a los (días)",
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Las facturas nuevas reciben una fecha de vencimiento esta cantidad de días después de la fecha de emisión. Deja vacío para fijar las fechas de vencimiento a mano."
+  "Default Tax Mode": "Modo de impuesto predeterminado",
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de impuesto para nuevas facturas y cotizaciones. Con impuesto por línea, las líneas nuevas toman la tasa del producto o la tasa predeterminada."
 }
