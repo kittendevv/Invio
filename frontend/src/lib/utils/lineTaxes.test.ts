@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { lineTaxes, lineTaxPercent, taxModeOf, taxRatesOf } from "./lineTaxes";
+import {
+  defaultLineTaxPercent,
+  defaultTaxRate,
+  lineTaxes,
+  lineTaxPercent,
+  newDocumentTaxDefaults,
+  taxModeOf,
+} from "./lineTaxes";
 
 describe("lineTaxes", () => {
   test("per-line mode sends the line's percent", () => {
@@ -41,24 +48,80 @@ describe("lineTaxPercent", () => {
   });
 });
 
-describe("taxRatesOf", () => {
-  test("lists the distinct per-line rates, ascending", () => {
-    const items = [
-      { taxes: [{ percent: 19 }] },
-      { taxes: [{ percent: 7 }] },
-      { taxes: [{ percent: 19 }] },
-    ];
-    expect(taxRatesOf(items, 0)).toEqual([7, 19]);
-  });
-
-  test("a line without tax counts as 0% in per-line mode", () => {
+describe("newDocumentTaxDefaults", () => {
+  test("uses the tax defaults from settings", () => {
     expect(
-      taxRatesOf([{ taxes: [{ percent: 19 }] }, { taxes: [] }], 0),
-    ).toEqual([0, 19]);
+      newDocumentTaxDefaults({
+        defaultTaxMode: "line",
+        defaultTaxRate: "19",
+        defaultPricesIncludeTax: "true",
+        defaultRoundingMode: "total",
+      }),
+    ).toEqual({
+      taxMode: "line" as const,
+      taxRate: 19,
+      pricesIncludeTax: "true",
+      roundingMode: "total",
+    });
   });
 
-  test("uses the invoice rate when no line has tax", () => {
-    expect(taxRatesOf([{ taxes: [] }], 19)).toEqual([19]);
-    expect(taxRatesOf(undefined, "7.5")).toEqual([7.5]);
+  test("falls back to invoice mode, 0%, net prices and line rounding", () => {
+    const fallback = {
+      taxMode: "invoice" as const,
+      taxRate: 0,
+      pricesIncludeTax: "false",
+      roundingMode: "line",
+    };
+    expect(newDocumentTaxDefaults({})).toEqual(fallback);
+    expect(newDocumentTaxDefaults(undefined)).toEqual(fallback);
+    expect(
+      newDocumentTaxDefaults({
+        defaultTaxMode: "bogus",
+        defaultTaxRate: "abc",
+      }),
+    ).toEqual(fallback);
+  });
+});
+
+describe("defaultTaxRate", () => {
+  test("parses the stored setting", () => {
+    expect(defaultTaxRate({ defaultTaxRate: "7.5" })).toBe(7.5);
+    expect(defaultTaxRate({ defaultTaxRate: "7,5" })).toBe(7.5);
+    expect(defaultTaxRate({ defaultTaxRate: "" })).toBe(0);
+    expect(defaultTaxRate({ defaultTaxRate: "-3" })).toBe(0);
+  });
+});
+
+describe("defaultLineTaxPercent", () => {
+  const products = [
+    { id: "wood", taxDefinitionId: "reduced" },
+    { id: "work", taxDefinitionId: null },
+  ];
+  const taxDefinitions = [{ id: "reduced", percent: 7 }];
+
+  test("uses the product's tax definition", () => {
+    expect(
+      defaultLineTaxPercent(
+        { productId: "wood" },
+        products,
+        taxDefinitions,
+        19,
+      ),
+    ).toBe(7);
+  });
+
+  test("falls back to the default rate", () => {
+    expect(
+      defaultLineTaxPercent(
+        { productId: "work" },
+        products,
+        taxDefinitions,
+        19,
+      ),
+    ).toBe(19);
+    expect(
+      defaultLineTaxPercent({ productId: "" }, products, taxDefinitions, 19),
+    ).toBe(19);
+    expect(defaultLineTaxPercent({}, products, taxDefinitions, 0)).toBe(0);
   });
 });
