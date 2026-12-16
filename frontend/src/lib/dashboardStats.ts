@@ -8,6 +8,7 @@ export type StatsInvoice = {
   issueDate?: string | Date;
   status?: string;
   total?: number;
+  currency?: string | null;
   items?: StatsInvoiceItem[];
 };
 
