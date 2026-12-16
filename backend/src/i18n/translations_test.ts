@@ -33,5 +33,6 @@ Deno.test("ar invoice labels are available", () => {
 
   assertEquals(locale, "ar");
   assertEquals(labels.invoiceTitle, "فاتورة");
+  assertEquals(labels.girocodeLabel, "امسح للدفع باستخدام تطبيقك المصرفي");
   assert(availableInvoiceLocales().includes("ar"));
 });

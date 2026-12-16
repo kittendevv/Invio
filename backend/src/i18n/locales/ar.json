@@ -33,6 +33,8 @@
   "paymentMethodsPrefix": "طرق الدفع:",
   "bankAccountLabel": "الحساب المصرفي",
   "bankAccountPrefix": "المصرف:",
+  "girocodeLabel": "امسح للدفع باستخدام تطبيقك المصرفي",
+  "paypalLabel": "امسح للدفع باستخدام PayPal",
   "paymentTermsLabel": "شروط الدفع",
   "notesHeading": "ملاحظات",
   "thankYouNote": "شكرًا لتعاملك معنا!",
