@@ -455,5 +455,12 @@
   "Invoices are due after (days)": "Facturen vervallen na (dagen)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Nieuwe facturen krijgen een vervaldatum zoveel dagen na de factuurdatum. Laat leeg om vervaldatums handmatig in te stellen.",
   "Default Tax Mode": "Standaard belastingmodus",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Belastingmodus voor nieuwe facturen en offertes. Bij belasting per regel krijgen nieuwe regels het tarief van hun product of het standaardtarief."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Belastingmodus voor nieuwe facturen en offertes. Bij belasting per regel krijgen nieuwe regels het tarief van hun product of het standaardtarief.",
+  "All open invoices, whatever year is selected.": "Alle openstaande facturen, ongeacht het gekozen jaar.",
+  "No due date": "Geen vervaldatum",
+  "Not due yet": "Nog niet vervallen",
+  "Overdue by customer": "Achterstallig per klant",
+  "Unapplied credit": "Niet-verrekend tegoed",
+  "Unpaid invoices by age": "Onbetaalde facturen naar ouderdom",
+  "{{range}} days late": "{{range}} dagen te laat"
 }

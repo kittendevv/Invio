@@ -8,6 +8,7 @@
   import { countryName, weekdayName } from "$lib/dashboardStats";
   import { invoiceCurrency } from "$lib/utils/dashboardCurrency";
   import { isCreditNote, signedTotal } from "$lib/utils/documentType";
+  import { LATE_RANGES } from "$lib/utils/receivables";
   import SalesByMonthChart from "$lib/components/SalesByMonthChart.svelte";
   import WorldSalesMap from "$lib/components/WorldSalesMap.svelte";
 
@@ -62,6 +63,11 @@
       return String(Math.round(n || 0));
     }
   }
+
+  let receivables = $derived(data.receivables || []);
+  let hasNoDueDate = $derived(receivables.some((r) => r.noDueDate));
+  let hasUnappliedCredit = $derived(receivables.some((r) => r.unappliedCredit));
+  let overdueCustomers = $derived(canViewCustomers ? receivables.filter((r) => r.customers.length) : []);
 
   function share(part: number, whole: number) {
     return whole > 0 ? Math.round((part / whole) * 100) : 0;
@@ -250,6 +256,62 @@
           {statusCounts.voided || 0}
         </div>
       </div>
+    </div>
+  </div>
+{/if}
+
+{#if receivables.length}
+  <div class="card bg-base-100 border-base-300 rounded-box mb-6 border">
+    <div class="card-body p-4">
+      <div>
+        <h2 class="font-semibold">{t("Unpaid invoices by age")}</h2>
+        <p class="text-xs opacity-70">{t("All open invoices, whatever year is selected.")}</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table-sm table w-full">
+          <thead class="whitespace-normal">
+            <tr>
+              <th>{t("Currency")}</th>
+              <th class="text-right">{t("Not due yet")}</th>
+              {#each LATE_RANGES as range (range)}
+                <th class="text-right">{t("{{range}} days late", { range })}</th>
+              {/each}
+              {#if hasNoDueDate}<th class="text-right">{t("No due date")}</th>{/if}
+              {#if hasUnappliedCredit}<th class="text-right">{t("Unapplied credit")}</th>{/if}
+              <th class="text-right">{t("Outstanding")}</th>
+            </tr>
+          </thead>
+          <tbody class="whitespace-nowrap tabular-nums">
+            {#each receivables as r (r.currency)}
+              <tr>
+                <td>{r.currency}</td>
+                <td class="text-right">{fmtMoney(r.notDue, r.currency)}</td>
+                {#each r.late as amount, i (i)}
+                  <td class={`text-right ${amount > 0 ? "text-error" : ""}`}>{fmtMoney(amount, r.currency)}</td>
+                {/each}
+                {#if hasNoDueDate}<td class="text-right">{fmtMoney(r.noDueDate, r.currency)}</td>{/if}
+                {#if hasUnappliedCredit}<td class="text-right">{fmtMoney(r.unappliedCredit, r.currency)}</td>{/if}
+                <td class="text-right font-semibold">{fmtMoney(r.outstanding, r.currency)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      {#if overdueCustomers.length}
+        <div class="text-sm">
+          <h3 class="text-xs opacity-70">{t("Overdue by customer")}</h3>
+          {#each overdueCustomers as r (r.currency)}
+            <ul class="flex flex-wrap gap-x-4">
+              {#each r.customers as c (c.id)}
+                <li>
+                  {#if c.id}<a class="hover:underline" href={`/customers/${c.id}`}>{c.name || c.id}</a>{:else}{c.name || "-"}{/if}
+                  <span class="tabular-nums opacity-70">{fmtMoney(c.total, r.currency)}</span>
+                </li>
+              {/each}
+            </ul>
+          {/each}
+        </div>
+      {/if}
     </div>
   </div>
 {/if}

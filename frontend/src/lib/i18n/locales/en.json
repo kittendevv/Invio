@@ -455,5 +455,12 @@
   "Invoices are due after (days)": "Invoices are due after (days)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.",
   "Default Tax Mode": "Default Tax Mode",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.",
+  "All open invoices, whatever year is selected.": "All open invoices, whatever year is selected.",
+  "No due date": "No due date",
+  "Not due yet": "Not due yet",
+  "Overdue by customer": "Overdue by customer",
+  "Unapplied credit": "Unapplied credit",
+  "Unpaid invoices by age": "Unpaid invoices by age",
+  "{{range}} days late": "{{range}} days late"
 }

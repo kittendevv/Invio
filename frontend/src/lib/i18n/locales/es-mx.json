@@ -401,5 +401,12 @@
   "Invoices are due after (days)": "Las facturas vencen a los (días)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Las facturas nuevas reciben una fecha de vencimiento esta cantidad de días después de la fecha de emisión. Deja vacío para fijar las fechas de vencimiento a mano.",
   "Default Tax Mode": "Modo de impuesto predeterminado",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de impuesto para nuevas facturas y cotizaciones. Con impuesto por línea, las líneas nuevas toman la tasa del producto o la tasa predeterminada."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de impuesto para nuevas facturas y cotizaciones. Con impuesto por línea, las líneas nuevas toman la tasa del producto o la tasa predeterminada.",
+  "All open invoices, whatever year is selected.": "Todas las facturas abiertas, sin importar el año seleccionado.",
+  "No due date": "Sin fecha de vencimiento",
+  "Not due yet": "Por vencer",
+  "Overdue by customer": "Vencido por cliente",
+  "Unapplied credit": "Crédito sin aplicar",
+  "Unpaid invoices by age": "Facturas sin pagar por antigüedad",
+  "{{range}} days late": "{{range}} días de atraso"
 }
