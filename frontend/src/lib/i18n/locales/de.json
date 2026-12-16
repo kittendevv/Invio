@@ -455,5 +455,12 @@
   "Invoices are due after (days)": "Rechnungen sind fällig nach (Tagen)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Neue Rechnungen erhalten ein Fälligkeitsdatum so viele Tage nach dem Rechnungsdatum. Leer lassen, um Fälligkeitsdaten von Hand festzulegen.",
   "Default Tax Mode": "Standard-Steuermodus",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Steuermodus für neue Rechnungen und Angebote. Bei Steuer pro Zeile erhalten neue Zeilen den Steuersatz ihres Produkts oder den Standardsteuersatz."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Steuermodus für neue Rechnungen und Angebote. Bei Steuer pro Zeile erhalten neue Zeilen den Steuersatz ihres Produkts oder den Standardsteuersatz.",
+  "All open invoices, whatever year is selected.": "Alle offenen Rechnungen, unabhängig vom gewählten Jahr.",
+  "No due date": "Ohne Fälligkeitsdatum",
+  "Not due yet": "Noch nicht fällig",
+  "Overdue by customer": "Überfällig nach Kunde",
+  "Unapplied credit": "Offenes Guthaben",
+  "Unpaid invoices by age": "Unbezahlte Rechnungen nach Alter",
+  "{{range}} days late": "{{range}} Tage überfällig"
 }

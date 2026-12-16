@@ -455,5 +455,12 @@
   "Invoices are due after (days)": "Faturaların vadesi (gün)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Yeni faturalara düzenleme tarihinden bu kadar gün sonrası vade tarihi olarak atanır. Vade tarihlerini elle girmek için boş bırakın.",
   "Default Tax Mode": "Varsayılan Vergi Modu",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Yeni faturalar ve teklifler için vergi modu. Satır bazında vergide yeni satırlar ürünün vergi oranını veya varsayılan vergi oranını alır."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Yeni faturalar ve teklifler için vergi modu. Satır bazında vergide yeni satırlar ürünün vergi oranını veya varsayılan vergi oranını alır.",
+  "All open invoices, whatever year is selected.": "Seçilen yıldan bağımsız olarak tüm açık faturalar.",
+  "No due date": "Vade tarihi yok",
+  "Not due yet": "Vadesi gelmemiş",
+  "Overdue by customer": "Müşteriye göre vadesi geçmiş",
+  "Unapplied credit": "Mahsup edilmemiş alacak",
+  "Unpaid invoices by age": "Gecikme süresine göre ödenmemiş faturalar",
+  "{{range}} days late": "{{range}} gün gecikmiş"
 }

@@ -455,5 +455,12 @@
   "Invoices are due after (days)": "Faturas vencem após (dias)",
   "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Novas faturas recebem uma data de vencimento este número de dias após a data de emissão. Deixe em branco para definir as datas de vencimento manualmente.",
   "Default Tax Mode": "Modo de imposto padrão",
-  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de imposto para novas faturas e orçamentos. Com imposto por linha, novas linhas recebem a alíquota do produto ou a alíquota padrão."
+  "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de imposto para novas faturas e orçamentos. Com imposto por linha, novas linhas recebem a alíquota do produto ou a alíquota padrão.",
+  "All open invoices, whatever year is selected.": "Todas as faturas abertas, independentemente do ano selecionado.",
+  "No due date": "Sem data de vencimento",
+  "Not due yet": "A vencer",
+  "Overdue by customer": "Em atraso por cliente",
+  "Unapplied credit": "Crédito não aplicado",
+  "Unpaid invoices by age": "Faturas não pagas por tempo de atraso",
+  "{{range}} days late": "{{range}} dias de atraso"
 }

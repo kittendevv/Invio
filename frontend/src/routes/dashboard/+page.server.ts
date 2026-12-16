@@ -6,6 +6,7 @@ import {
   dashboardByCurrency,
   invoiceCurrency,
 } from "$lib/utils/dashboardCurrency";
+import { localDate, receivablesByCurrency } from "$lib/utils/receivables";
 import {
   availableYears,
   invoiceYear,
@@ -18,11 +19,13 @@ type Invoice = {
   customerId?: string;
   customer?: { name?: string; countryCode?: string };
   issueDate?: string | Date;
+  dueDate?: string | Date;
   updatedAt?: string | Date;
   currency?: string;
   status?: "draft" | "sent" | "complete" | "paid" | "overdue" | "voided";
   total?: number;
   documentType?: string;
+  creditedInvoiceId?: string;
   items?: StatsInvoiceItem[];
 };
 
@@ -79,6 +82,12 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
       invoiceCurrency(allInvoices[0]),
     );
 
+    // Money that is still owed doesn't depend on the selected year
+    const receivables = receivablesByCurrency(
+      allInvoices,
+      localDate(new Date()),
+    );
+
     const dateFormat = String(settings.dateFormat || "YYYY-MM-DD");
     const status = {
       draft: invoices.filter((i) => i.status === "draft").length,
@@ -112,6 +121,7 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
       currency,
       status,
       openInvoices,
+      receivables,
       recent,
       sales,
       years,
