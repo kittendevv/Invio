@@ -16,6 +16,23 @@ export function taxModeOf(
   return items?.some((i) => (i.taxes?.length ?? 0) > 0) ? "line" : "invoice";
 }
 
+/** Distinct tax rates used by the invoice, or its invoice-level rate. */
+export function taxRatesOf(
+  items: Line[] | null | undefined,
+  invoiceRate: number | string | null | undefined,
+): number[] {
+  const rates = new Set<number>();
+  for (const item of items ?? []) {
+    for (const tax of item.taxes ?? []) {
+      const percent = Number(tax.percent);
+      if (Number.isFinite(percent)) rates.add(percent);
+    }
+  }
+  if (rates.size > 0) return [...rates];
+  const percent = Number(invoiceRate);
+  return Number.isFinite(percent) ? [percent] : [];
+}
+
 /** Percent for a line's tax field: the sum of the taxes saved on that line. */
 export function lineTaxPercent(item: Line): number {
   if (!item.taxes?.length) return Number(item.taxPercent) || 0;

@@ -6,6 +6,7 @@ import {
   lineTaxPercent,
   newDocumentTaxDefaults,
   taxModeOf,
+  taxRatesOf,
 } from "./lineTaxes";
 
 describe("lineTaxes", () => {
@@ -31,6 +32,26 @@ describe("taxModeOf", () => {
   test("otherwise invoice mode", () => {
     expect(taxModeOf([{ taxes: [] }, {}])).toBe("invoice");
     expect(taxModeOf(undefined)).toBe("invoice");
+  });
+});
+
+describe("taxRatesOf", () => {
+  test("returns distinct rates from line taxes", () => {
+    expect(
+      taxRatesOf(
+        [
+          { taxes: [{ percent: 20 }] },
+          { taxes: [{ percent: "7.5" }, { percent: 20 }] },
+        ],
+        0,
+      ),
+    ).toEqual([20, 7.5]);
+  });
+
+  test("falls back to the invoice rate when there are no line taxes", () => {
+    expect(taxRatesOf([{ taxes: [] }], 19)).toEqual([19]);
+    expect(taxRatesOf(undefined, "7.5")).toEqual([7.5]);
+    expect(taxRatesOf(undefined, undefined)).toEqual([]);
   });
 });
 

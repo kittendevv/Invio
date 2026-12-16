@@ -447,13 +447,13 @@
   "No webhook ID set. PayPal payments are picked up by regular polling instead, with a delay.": "Nenhum ID de webhook definido. Os pagamentos do PayPal são consultados periodicamente, com atraso.",
   "Save the credentials to test the connection.": "Salve as credenciais para testar a conexão.",
   "Invalid date": "Data inválida",
-  "Open calendar": "Abrir calendário"
+  "Open calendar": "Abrir calendário",
   "days until due": "dias até o vencimento",
   "due date": "data de vencimento",
   "Placeholders": "Marcadores",
   "Terms with a placeholder are left out when there is no due date.": "Condições com marcador são omitidas quando não há data de vencimento.",
   "Invoices are due after (days)": "Faturas vencem após (dias)",
-  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Novas faturas recebem uma data de vencimento este número de dias após a data de emissão. Deixe em branco para definir as datas de vencimento manualmente."
+  "New invoices get a due date this many days after the issue date. Leave empty to set due dates by hand.": "Novas faturas recebem uma data de vencimento este número de dias após a data de emissão. Deixe em branco para definir as datas de vencimento manualmente.",
   "Default Tax Mode": "Modo de imposto padrão",
   "Tax mode for new invoices and quotes. With per-line tax, new lines get their product's tax rate or the default tax rate.": "Modo de imposto para novas faturas e orçamentos. Com imposto por linha, novas linhas recebem a alíquota do produto ou a alíquota padrão."
 }
