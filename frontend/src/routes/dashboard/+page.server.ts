@@ -2,10 +2,12 @@ import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { backendGet, SESSION_COOKIE } from "$lib/backend";
 import { getVersion } from "$lib/version";
-import { dashboardMoney } from "$lib/utils/dashboardMoney";
+import {
+  dashboardByCurrency,
+  invoiceCurrency,
+} from "$lib/utils/dashboardCurrency";
 import {
   availableYears,
-  computeSalesStats,
   invoiceYear,
   type StatsInvoiceItem,
 } from "$lib/dashboardStats";
@@ -69,11 +71,15 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
       year === null
         ? allInvoices
         : allInvoices.filter((i) => invoiceYear(i) === year);
-    const sales = computeSalesStats(invoices, year);
+    // ?currency=USD picks the currency of the sales statistics
+    const { money, currency, sales } = dashboardByCurrency(
+      invoices,
+      year,
+      url.searchParams.get("currency"),
+      invoiceCurrency(allInvoices[0]),
+    );
 
-    const currency = (allInvoices[0]?.currency as string) || "USD";
     const dateFormat = String(settings.dateFormat || "YYYY-MM-DD");
-    const { billed, paid, outstanding } = dashboardMoney(invoices);
     const status = {
       draft: invoices.filter((i) => i.status === "draft").length,
       sent: invoices.filter((i) => i.status === "sent").length,
@@ -102,7 +108,8 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
 
     return {
       counts: { invoices: invoices.length, customers: customers.length },
-      money: { billed, paid, outstanding, currency },
+      money,
+      currency,
       status,
       openInvoices,
       recent,

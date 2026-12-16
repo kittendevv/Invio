@@ -4,7 +4,9 @@
   import { formatDate } from "$lib/utils/date";
   import { invoiceStatusLabel } from "$lib/i18n/mod";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { countryName, weekdayName } from "$lib/dashboardStats";
+  import { invoiceCurrency } from "$lib/utils/dashboardCurrency";
   import { isCreditNote, signedTotal } from "$lib/utils/documentType";
   import SalesByMonthChart from "$lib/components/SalesByMonthChart.svelte";
   import WorldSalesMap from "$lib/components/WorldSalesMap.svelte";
@@ -33,8 +35,7 @@
     return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n || 0);
   }
 
-  function fmtMoney(n: number) {
-    const cur = data.money?.currency || "USD";
+  function fmtMoney(n: number, cur = data.currency || "USD") {
     try {
       const locale = numberFormat === "period" ? "de-DE" : "en-US";
       return new Intl.NumberFormat(locale, {
@@ -47,7 +48,7 @@
   }
 
   function fmtCompact(n: number) {
-    const cur = data.money?.currency || "USD";
+    const cur = data.currency || "USD";
     try {
       const locale = numberFormat === "period" ? "de-DE" : "en-US";
       return new Intl.NumberFormat(locale, {
@@ -66,9 +67,11 @@
     return whole > 0 ? Math.round((part / whole) * 100) : 0;
   }
 
-  function selectYear(e: Event) {
-    const value = (e.currentTarget as HTMLSelectElement).value;
-    goto(value === "all" ? "?" : `?year=${value}`, { keepFocus: true, noScroll: true });
+  function selectParam(name: "year" | "currency", value: string) {
+    const params = new URLSearchParams(page.url.searchParams);
+    if (value === "all") params.delete(name);
+    else params.set(name, value);
+    goto(`?${params}`, { keepFocus: true, noScroll: true });
   }
 </script>
 
@@ -77,7 +80,11 @@
   {#if canViewInvoices && data.years}
     <label class="flex items-center gap-2">
       <span class="text-sm opacity-70">{t("Year")}</span>
-      <select class="select select-sm select-bordered w-36" value={data.year === null || data.year === undefined ? "all" : String(data.year)} onchange={selectYear}>
+      <select
+        class="select select-sm select-bordered w-36"
+        value={data.year === null || data.year === undefined ? "all" : String(data.year)}
+        onchange={(e) => selectParam("year", e.currentTarget.value)}
+      >
         <option value="all">{t("All time")}</option>
         {#if data.year && !data.years.includes(data.year)}
           <option value={String(data.year)}>{data.year}</option>
@@ -164,25 +171,31 @@
     <div class="card bg-base-100 border-base-300 rounded-box border">
       <div class="card-body p-4">
         <div class="text-xs opacity-70 sm:text-sm">{t("Total Billed")}</div>
-        <div class="text-xl font-bold sm:text-2xl">
-          {fmtMoney(data.money.billed)}
-        </div>
+        {#each data.money as m (m.currency)}
+          <div class="text-xl font-bold sm:text-2xl">
+            {fmtMoney(m.billed, m.currency)}
+          </div>
+        {/each}
       </div>
     </div>
     <div class="card bg-base-100 border-base-300 rounded-box border">
       <div class="card-body p-4">
         <div class="text-xs opacity-70 sm:text-sm">{t("Outstanding")}</div>
-        <div class="text-xl font-bold sm:text-2xl">
-          {fmtMoney(data.money.outstanding)}
-        </div>
+        {#each data.money as m (m.currency)}
+          <div class="text-xl font-bold sm:text-2xl">
+            {fmtMoney(m.outstanding, m.currency)}
+          </div>
+        {/each}
       </div>
     </div>
     <div class="card bg-base-100 border-base-300 rounded-box border">
       <div class="card-body p-4">
         <div class="text-xs opacity-70 sm:text-sm">{t("Paid")}</div>
-        <div class="text-xl font-bold sm:text-2xl">
-          {fmtMoney(data.money.paid)}
-        </div>
+        {#each data.money as m (m.currency)}
+          <div class="text-xl font-bold sm:text-2xl">
+            {fmtMoney(m.paid, m.currency)}
+          </div>
+        {/each}
       </div>
     </div>
   </div>
@@ -242,7 +255,19 @@
 {/if}
 
 {#if canViewInvoices && sales}
-  <h2 class="mb-3 text-xl font-semibold">{t("Sales")}</h2>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-semibold">{t("Sales")}</h2>
+    {#if data.money && data.money.length > 1}
+      <label class="flex items-center gap-2">
+        <span class="text-sm opacity-70">{t("Currency")}</span>
+        <select class="select select-sm select-bordered w-36" value={data.currency} onchange={(e) => selectParam("currency", e.currentTarget.value)}>
+          {#each data.money as m (m.currency)}
+            <option value={m.currency}>{m.currency}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+  </div>
 
   <div class="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
     <div class="card bg-base-100 border-base-300 rounded-box border">
@@ -397,7 +422,7 @@
               </div>
             </td>
             <td>{inv.customer?.name || ""}</td>
-            <td>{fmtMoney(signedTotal(inv))}</td>
+            <td>{fmtMoney(signedTotal(inv), invoiceCurrency(inv))}</td>
             <td class="hidden sm:table-cell">
               {#if inv.status === "draft"}
                 <div class="badge badge-ghost badge-sm">{t("Draft")}</div>
