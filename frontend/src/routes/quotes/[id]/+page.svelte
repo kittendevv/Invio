@@ -81,7 +81,7 @@
       <input type="hidden" name="intent" value="send-email" />
       <div class="form-control mb-3">
         <label class="label pb-1" for="emailTo"><span class="label-text font-medium">{t("To")}</span></label>
-        <input id="emailTo" type="text" name="emailTo" class="input input-bordered w-full" value={quote?.customer?.email ?? ""} disabled={emailSending} required />
+        <input id="emailTo" type="text" name="emailTo" class="input input-bordered w-full" value={quote?.currentCustomerEmail ?? quote?.customer?.email ?? ""} disabled={emailSending} required />
       </div>
       <div class="form-control mb-3">
         <label class="label pb-1" for="emailSubject"><span class="label-text font-medium">{t("Subject")}</span></label>

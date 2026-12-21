@@ -86,7 +86,8 @@ export function buildPaypalInvoicePayload(
   const customer = invoice.customer;
   const billingInfo: Record<string, unknown> = {};
   if (customer?.name) billingInfo.business_name = customer.name.slice(0, 300);
-  if (customer?.email) billingInfo.email_address = customer.email;
+  const email = invoice.currentCustomerEmail ?? customer?.email;
+  if (email) billingInfo.email_address = email;
   return {
     detail: {
       invoice_number: paypalNumber,
