@@ -60,10 +60,10 @@
     status: initInvoice?.status || "draft",
     issueDate: initInvoice?.issueDate ? new Date(initInvoice.issueDate).toISOString().slice(0, 10) : today,
     dueDate: initInvoice?.dueDate ? new Date(initInvoice.dueDate).toISOString().slice(0, 10) : initInvoice || defaultDays === null ? "" : addDays(today, defaultDays),
-    taxMode: taxModeOf(initInvoice?.items),
-    taxRate: initInvoice?.taxRate || 0,
-    pricesIncludeTax: initInvoice?.pricesIncludeTax ? "true" : "false",
-    roundingMode: initInvoice?.roundingMode || "line",
+    taxMode: initInvoice ? taxModeOf(initInvoice.items) : taxDefaults.taxMode,
+    taxRate: initInvoice ? initInvoice.taxRate || 0 : taxDefaults.taxRate,
+    pricesIncludeTax: initInvoice ? (initInvoice.pricesIncludeTax ? "true" : "false") : taxDefaults.pricesIncludeTax,
+    roundingMode: initInvoice ? initInvoice.roundingMode || "line" : taxDefaults.roundingMode,
     locale: initInvoice?.locale || "",
     paymentTerms: initInvoice?.paymentTerms ?? initSettings.paymentTerms ?? "",
     notes: initInvoice?.notes ?? initSettings.defaultNotes ?? "",
@@ -362,14 +362,14 @@
       <div class="label">
         <span class="label-text">{t("Issue Date")}</span>
       </div>
-      <DateInput bind:value={form.issueDate} required />
+      <DateInput bind:value={form.issueDate} onchange={issueDateChanged} required />
     </label>
 
     <label class="form-control">
       <div class="label">
         <span class="label-text">{quoteMode ? t("Valid until") : t("Due Date")}</span>
       </div>
-      <DateInput bind:value={form.dueDate} />
+      <DateInput bind:value={form.dueDate} onchange={() => (dueDateTouched = true)} />
     </label>
   </div>
 
