@@ -25,6 +25,9 @@ RUN bun run build
 # Production stage
 FROM oven/bun:1-slim
 
+# Pick up security fixes released since the base image was built
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy built application from builder

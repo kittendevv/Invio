@@ -13,12 +13,14 @@ RUN bun run build
 
 
 # ---------- Base runtime (Debian + deps + Deno + Bun + Supervisor) ----------
-FROM debian:12-slim
+FROM debian:13-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl fontconfig python3 weasyprint \
+# python3-munkres satisfies fonttools' "scipy | munkres" dependency without
+# pulling in the much larger SciPy/NumPy stack.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    ca-certificates curl fontconfig python3 python3-munkres weasyprint \
     fonts-dejavu fonts-liberation fonts-noto \
     libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 \
     libcairo2 libglib2.0-0 libexpat1 \
