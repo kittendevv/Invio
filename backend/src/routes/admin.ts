@@ -7,6 +7,7 @@ import {
   createInvoiceFromQuote,
   duplicateInvoice,
   getInvoiceById,
+  getInvoiceCustomer,
   getInvoiceItemSummaries,
   getInvoices,
   getLatestPaidPaymentMethods,
@@ -128,6 +129,8 @@ import {
   verifyPendingTwoFactorSetup,
   verifyTotpToken,
 } from "../utils/twoFactor.ts";
+import { getDatabase } from "../database/init.ts";
+import { applyCompanySnapshot } from "../utils/documentSnapshot.ts";
 
 const adminRoutes = new Hono();
 
@@ -383,7 +386,7 @@ function listDocuments(c: any, quotes: boolean) {
     let customerName: string | undefined = undefined;
     let customerCountryCode: string | undefined = undefined;
     try {
-      const customer = getCustomerById(inv.customerId);
+      const customer = getInvoiceCustomer(inv);
       customerName = customer?.name;
       customerCountryCode = customer?.countryCode;
     } catch (_e) {
@@ -1612,6 +1615,7 @@ adminRoutes.get(
       settingsMap.logo = settingsMap.logoUrl;
     }
 
+    applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
     const businessSettings = {
       companyName: settingsMap.companyName || "Your Company",
       companyAddress: settingsMap.companyAddress || "",
@@ -1654,7 +1658,7 @@ adminRoutes.get(
       selectedTemplateId = "minimalist-clean";
     }
 
-    const customer = getCustomerById(invoice.customerId);
+    const customer = invoice.customer;
     const renderLocale = resolveInvoiceRenderLocale(
       invoice.locale,
       customer?.countryCode,
@@ -1711,6 +1715,7 @@ adminRoutes.get(
       settingsMap.logo = settingsMap.logoUrl;
     }
 
+    applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
     const businessSettings = {
       companyName: settingsMap.companyName || "Your Company",
       companyAddress: settingsMap.companyAddress || "",
@@ -1757,7 +1762,7 @@ adminRoutes.get(
       const embedXml =
         String(settingsMap.embedXmlInPdf || "false").toLowerCase() === "true";
       const xmlProfileId = settingsMap.xmlProfileId || "ubl21";
-      const customer = getCustomerById(invoice.customerId);
+      const customer = invoice.customer;
       const renderLocale = resolveInvoiceRenderLocale(
         invoice.locale,
         customer?.countryCode,
@@ -1867,6 +1872,7 @@ adminRoutes.post(
       settingsMap.logo = settingsMap.logoUrl;
     }
 
+    applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
     const businessSettings = {
       companyName: settingsMap.companyName || "Your Company",
       companyAddress: settingsMap.companyAddress || "",
@@ -1903,7 +1909,7 @@ adminRoutes.post(
     // Generate PDF attachment
     let pdfBuffer: Uint8Array;
     try {
-      const customer = getCustomerById(invoice.customerId);
+      const customer = invoice.customer;
       const renderLocale = resolveInvoiceRenderLocale(
         invoice.locale,
         customer?.countryCode,
@@ -2033,6 +2039,7 @@ adminRoutes.get(
       {} as Record<string, string>,
     );
 
+    applyCompanySnapshot(getDatabase(), invoice.id, map);
     const businessSettings = {
       companyName: map.companyName || "Your Company",
       companyAddress: map.companyAddress || "",
@@ -2095,6 +2102,7 @@ adminRoutes.get(
       {} as Record<string, string>,
     );
 
+    applyCompanySnapshot(getDatabase(), invoice.id, map);
     const businessSettings = {
       companyName: map.companyName || "Your Company",
       companyAddress: map.companyAddress || "",

@@ -3,7 +3,6 @@ import { Hono } from "hono";
 import { normalize, relative, resolve } from "std/path";
 import { getInvoiceByShareToken } from "../controllers/invoices.ts";
 import { getSettings } from "../controllers/settings.ts";
-import { getCustomerById } from "../controllers/customers.ts";
 import { resolveInvoiceRenderLocale } from "../i18n/translations.ts";
 import {
   buildInvoiceHTML,
@@ -19,6 +18,8 @@ import {
   normalizeStoredLogoReference,
   resolveLogoFsPathFromPublicPath,
 } from "../utils/logoStorage.ts";
+import { getDatabase } from "../database/init.ts";
+import { applyCompanySnapshot } from "../utils/documentSnapshot.ts";
 
 const publicRoutes = new Hono();
 
@@ -149,6 +150,7 @@ publicRoutes.get("/public/invoices/:share_token/pdf", async (c) => {
     settingsMap.logo = normalizeStoredLogoReference(settingsMap.logo);
   }
 
+  applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
   // Construct BusinessSettings with sane defaults; unified single 'logo' field
   const businessSettings = {
     companyName: settingsMap.companyName || "Your Company",
@@ -196,7 +198,7 @@ publicRoutes.get("/public/invoices/:share_token/pdf", async (c) => {
     const embedXml =
       String(settingsMap.embedXmlInPdf || "false").toLowerCase() === "true";
     const xmlProfileId = settingsMap.xmlProfileId || "ubl21";
-    const customer = getCustomerById(invoice.customerId);
+    const customer = invoice.customer;
     const renderLocale = resolveInvoiceRenderLocale(
       invoice.locale,
       customer?.countryCode,
@@ -283,6 +285,7 @@ publicRoutes.get("/public/invoices/:share_token/html", async (c) => {
     settingsMap.logo = normalizeStoredLogoReference(settingsMap.logo);
   }
 
+  applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
   const businessSettings = {
     companyName: settingsMap.companyName || "Your Company",
     companyAddress: settingsMap.companyAddress || "",
@@ -325,7 +328,7 @@ publicRoutes.get("/public/invoices/:share_token/html", async (c) => {
     selectedTemplateId = "minimalist-clean";
   }
 
-  const customer = getCustomerById(invoice.customerId);
+  const customer = invoice.customer;
   const renderLocale = resolveInvoiceRenderLocale(
     invoice.locale,
     customer?.countryCode,
@@ -373,6 +376,7 @@ publicRoutes.get("/public/invoices/:share_token/ubl.xml", async (c) => {
     {} as Record<string, string>,
   );
 
+  applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
   const businessSettings = {
     companyName: settingsMap.companyName || "Your Company",
     companyAddress: settingsMap.companyAddress || "",
@@ -433,6 +437,7 @@ publicRoutes.get("/public/invoices/:share_token/xml", async (c) => {
     {} as Record<string, string>,
   );
 
+  applyCompanySnapshot(getDatabase(), invoice.id, settingsMap);
   const businessSettings = {
     companyName: settingsMap.companyName || "Your Company",
     companyAddress: settingsMap.companyAddress || "",

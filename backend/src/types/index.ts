@@ -384,6 +384,9 @@ export interface StatusHistoryEntry {
 
 export interface InvoiceWithDetails extends Invoice {
   customer: Customer;
+  // The customer's current address to send to; `customer` holds the details
+  // the document was issued with
+  currentCustomerEmail?: string;
   items: InvoiceItem[];
   attachments?: InvoiceAttachment[];
   taxes?: InvoiceTax[];

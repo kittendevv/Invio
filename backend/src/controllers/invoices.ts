@@ -18,6 +18,12 @@ import {
   UpdateInvoiceRequest,
 } from "../types/index.ts";
 import { generateShareToken, generateUUID } from "../utils/uuid.ts";
+import {
+  applyCustomerSnapshot,
+  freezeCustomer,
+  freezeDocument,
+  unfreezeDocument,
+} from "../utils/documentSnapshot.ts";
 
 type LineTaxInput = {
   percent: number;
@@ -494,6 +500,7 @@ export const createInvoice = (
     ],
   );
   recordStatusChange(db, invoiceId, invoice.status || "draft");
+  if (invoice.status !== "draft") freezeDocument(db, invoiceId);
 
   // Insert invoice items
   const items: InvoiceItem[] = [];
@@ -684,8 +691,9 @@ export const getInvoiceById = (id: string): InvoiceWithDetails | null => {
   invoice = applyDerivedOverdue(invoice);
 
   // Get customer
-  const customer = getCustomerById(invoice.customerId);
-  if (!customer) return null;
+  const currentCustomer = getCustomerById(invoice.customerId);
+  if (!currentCustomer) return null;
+  const customer = applyCustomerSnapshot(db, invoice.id, currentCustomer);
 
   // Get items
   const itemsResult = db.query(
@@ -777,6 +785,7 @@ export const getInvoiceById = (id: string): InvoiceWithDetails | null => {
     items: itemsWithTaxes,
     taxes,
     statusHistory,
+    currentCustomerEmail: currentCustomer.email,
     ...documentReferences(invoice, true),
   };
 };
@@ -807,8 +816,9 @@ export const getInvoiceByShareToken = (
   if (invoice.status === "draft") return null;
 
   // Get customer
-  const customer = getCustomerById(invoice.customerId);
-  if (!customer) return null;
+  const currentCustomer = getCustomerById(invoice.customerId);
+  if (!currentCustomer) return null;
+  const customer = applyCustomerSnapshot(db, invoice.id, currentCustomer);
 
   // Get items
   const itemsResult = db.query(
@@ -1111,6 +1121,14 @@ export const updateInvoice = async (
         "UPDATE invoices SET invoice_number = ?, updated_at = ? WHERE id = ?",
         [finalNum, new Date(), id],
       );
+    }
+
+    // Keep the customer and company details as of issuing the document; an
+    // issued one moved to another customer takes that customer's details
+    if (storedStatus === "draft") {
+      if (data.status && data.status !== "draft") freezeDocument(db, id);
+    } else if (data.customerId && data.customerId !== existing.customerId) {
+      freezeCustomer(db, id);
     }
 
     // Record status transition in history
@@ -1641,6 +1659,7 @@ export const publishInvoice = async (
         "UPDATE invoices SET status = 'sent', invoice_number = ?, updated_at = ? WHERE id = ?",
         [num, now, id],
       );
+      freezeDocument(db, id);
       recordStatusChange(db, id, "sent");
       db.execute("COMMIT");
     } catch (e) {
@@ -1684,6 +1703,7 @@ export const unpublishInvoice = async (
       "UPDATE invoices SET share_token = ?, status = 'draft', updated_at = ? WHERE id = ?",
       [newToken, now, id],
     );
+    unfreezeDocument(db, id);
     recordStatusChange(db, id, "draft");
     db.execute("COMMIT");
   } catch (e) {
@@ -1800,6 +1820,15 @@ function documentReferences(
     if (out[k] === undefined) delete out[k];
   }
   return out;
+}
+
+/** The customer as shown on the document (see documentSnapshot.ts). */
+export function getInvoiceCustomer(
+  invoice: Pick<Invoice, "id" | "customerId">,
+) {
+  const customer = getCustomerById(invoice.customerId);
+  return customer &&
+    applyCustomerSnapshot(getDatabase(), invoice.id, customer);
 }
 
 // Helper functions

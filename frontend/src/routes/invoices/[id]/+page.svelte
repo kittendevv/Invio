@@ -73,7 +73,7 @@
     invoice ? `${creditNote ? "Credit Note" : "Invoice"} #${invoice.invoiceNumber || invoice.id}` : "Invoice",
   );
   let defaultEmailTo = $derived(
-    invoice?.customer?.email ?? "",
+    invoice?.currentCustomerEmail ?? invoice?.customer?.email ?? "",
   );
 
   $effect(() => {

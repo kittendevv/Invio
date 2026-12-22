@@ -4,6 +4,7 @@ import { hashPassword } from "../utils/password.ts";
 import { generateUUID } from "../utils/uuid.ts";
 import { RESOURCE_ACTIONS } from "../types/index.ts";
 import type { Action, Resource } from "../types/index.ts";
+import { backfillDocumentSnapshots } from "../utils/documentSnapshot.ts";
 
 let db: DB | undefined;
 
@@ -211,6 +212,8 @@ function ensureInvoiceColumns(database: DB): void {
   );
   addColumnIfMissing(database, "invoices", "credited_invoice_id", "TEXT");
   addColumnIfMissing(database, "invoices", "quote_id", "TEXT");
+  addColumnIfMissing(database, "invoices", "customer_snapshot", "TEXT");
+  addColumnIfMissing(database, "invoices", "company_snapshot", "TEXT");
 }
 
 function ensureInvoiceItemColumns(database: DB): void {
@@ -472,7 +475,9 @@ function migrateInvoicesForVoided(database: DB): void {
         locale TEXT,
         document_type TEXT DEFAULT 'invoice',
         credited_invoice_id TEXT,
-        quote_id TEXT
+        quote_id TEXT,
+        customer_snapshot TEXT,
+        company_snapshot TEXT
       )
     `);
 
@@ -539,6 +544,7 @@ function ensureSchemaUpgrades(database: DB): void {
     ensureProductColumns(database);
     seedProductDefaults(database);
     migrateInvoicesForVoided(database);
+    backfillDocumentSnapshots(database);
     ensureInvoiceItemColumns(database);
     ensureUserColumns(database);
     ensureStatusHistoryTable(database);
