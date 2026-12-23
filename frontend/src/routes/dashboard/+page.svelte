@@ -8,6 +8,7 @@
   import { countryName, weekdayName } from "$lib/dashboardStats";
   import { invoiceCurrency } from "$lib/utils/dashboardCurrency";
   import { isCreditNote, signedTotal } from "$lib/utils/documentType";
+  import { LATE_RANGES } from "$lib/utils/receivables";
   import SalesByMonthChart from "$lib/components/SalesByMonthChart.svelte";
   import WorldSalesMap from "$lib/components/WorldSalesMap.svelte";
 
@@ -63,8 +64,17 @@
     }
   }
 
+  let receivables = $derived(data.receivables || []);
+
   function share(part: number, whole: number) {
     return whole > 0 ? Math.round((part / whole) * 100) : 0;
+  }
+
+  const sum = (amounts: number[]) => amounts.reduce((s, n) => s + n, 0);
+
+  // Bar width, relative to the largest amount in the list
+  function barWidth(amount: number, amounts: number[]) {
+    return Math.max(0, share(amount, Math.max(...amounts)));
   }
 
   function selectParam(name: "year" | "currency", value: string) {
@@ -251,6 +261,74 @@
         </div>
       </div>
     </div>
+  </div>
+{/if}
+
+{#if receivables.length}
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+    <h2 class="text-xl font-semibold">{t("Unpaid invoices by age")}</h2>
+    <p class="text-sm opacity-70">{t("All open invoices, whatever year is selected.")}</p>
+  </div>
+
+  <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    {#each receivables as r (r.currency)}
+      {@const overdue = sum(r.late)}
+      {@const ages = r.late.some(Boolean) ? [r.notDue, ...r.late] : [r.notDue]}
+      {@const showCustomers = canViewCustomers && r.customers.length > 0}
+      <div class={`card bg-base-100 border-base-300 rounded-box border ${showCustomers ? "" : "lg:col-span-2"}`}>
+        <div class="card-body p-4">
+          <div class="flex flex-wrap items-baseline-last justify-between gap-x-4">
+            <div>
+              <div class="text-xs opacity-70 sm:text-sm">{t("Overdue")}</div>
+              <div class={`mt-1 text-xl font-bold sm:text-2xl ${overdue > 0 ? "text-error" : ""}`}>{fmtMoney(overdue, r.currency)}</div>
+            </div>
+            <div class="text-sm tabular-nums"><span class="opacity-70">{t("Outstanding")}</span> <bdi>{fmtMoney(r.outstanding, r.currency)}</bdi></div>
+          </div>
+          <ul>
+            {#each ages as amount, i (i)}
+              <li class="h-8">
+                <div class="flex items-baseline justify-between gap-2 text-sm">
+                  <span class="truncate">{i === 0 ? t("Not due yet") : t("{{range}} days late", { range: LATE_RANGES[i - 1] })}</span>
+                  <span class="shrink-0 tabular-nums">{fmtMoney(amount, r.currency)}</span>
+                </div>
+                <div class="bg-base-content/10 mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                  <div class={`h-full rounded-full ${i === 0 ? "bg-base-content/30" : "bg-primary"}`} style="width: {barWidth(amount, ages)}%"></div>
+                </div>
+              </li>
+            {/each}
+          </ul>
+          {#if r.noDueDate || r.unappliedCredit}
+            <div class="flex flex-wrap gap-x-4 text-xs opacity-60">
+              {#if r.noDueDate}<span>{t("No due date")}: <bdi>{fmtMoney(r.noDueDate, r.currency)}</bdi></span>{/if}
+              {#if r.unappliedCredit}<span>{t("Unapplied credit")}: <bdi>{fmtMoney(r.unappliedCredit, r.currency)}</bdi></span>{/if}
+            </div>
+          {/if}
+        </div>
+      </div>
+
+      {#if showCustomers}
+        <div class="card bg-base-100 border-base-300 rounded-box border">
+          <div class="card-body p-4">
+            <h3 class="font-semibold">{t("Overdue by customer")}</h3>
+            <ul>
+              {#each r.customers as c (c.id)}
+                <li class="h-8">
+                  <div class="flex items-baseline justify-between gap-2 text-sm">
+                    <span class="truncate">
+                      {#if c.id}<a class="hover:underline" href={`/customers/${c.id}`}>{c.name || c.id}</a>{:else}{c.name || "-"}{/if}
+                    </span>
+                    <span class="shrink-0 tabular-nums">{fmtMoney(c.total, r.currency)} <span class="opacity-60">· {share(c.total, overdue)}%</span></span>
+                  </div>
+                  <div class="bg-base-content/10 mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                    <div class="bg-primary h-full rounded-full" style="width: {share(c.total, r.customers[0].total)}%"></div>
+                  </div>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        </div>
+      {/if}
+    {/each}
   </div>
 {/if}
 
