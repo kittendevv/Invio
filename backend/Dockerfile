@@ -31,6 +31,10 @@ COPY --from=denoland/deno:bin-2.6.8 /deno /usr/local/bin/deno
 
 WORKDIR /app
 COPY . .
+# Download the backend dependencies now, so starting a container does not need
+# the network. bcrypt's worker is not a static import and has to be listed.
+RUN deno cache src/app.ts \
+    https://deno.land/x/bcrypt@v0.4.1/src/worker.ts
 RUN mkdir -p /app/data
 
 ENV PORT=3000 \

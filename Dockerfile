@@ -38,6 +38,10 @@ WORKDIR /app
 
 # Backend
 COPY backend ./backend
+# Download the backend dependencies now, so starting a container does not need
+# the network. bcrypt's worker is not a static import and has to be listed.
+RUN cd /app/backend && deno cache src/app.ts \
+    https://deno.land/x/bcrypt@v0.4.1/src/worker.ts
 
 # Frontend build output
 COPY --from=frontend-builder /app/frontend/build ./frontend/build
