@@ -11,6 +11,7 @@ import {
   PDFString,
 } from "pdf-lib";
 import { generateInvoiceXML, XMLProfile } from "./xmlProfiles.ts";
+import { invoiceNetTotal } from "./xmlTotals.ts";
 import { mergeZugferdIntoXMP } from "./xmp.ts";
 import { formatDocumentDate as formatDate } from "./documentDates.ts";
 import { invoicePaymentTerms } from "./paymentTerms.ts";
@@ -372,6 +373,12 @@ function buildContext(
   const taxLabel = settings?.taxLabel && String(settings.taxLabel).trim()
     ? String(settings.taxLabel).trim()
     : labels.taxLabel;
+  // Net subtotal (taxable base after discount, before tax)
+  const netSubtotal = formatMoney(
+    Math.max(0, invoiceNetTotal(invoice)),
+    currency,
+    numberFormat || "comma",
+  );
   // Build tax summary from normalized taxes if present
   let taxSummary = invoice.taxes && invoice.taxes.length > 0
     ? invoice.taxes.map((t) => ({
@@ -388,15 +395,11 @@ function buildContext(
   // Fallback: synthesize a single-row summary from invoice-level taxRate
   if ((!taxSummary || taxSummary.length === 0) && invoice.taxAmount > 0) {
     const percent = invoice.taxRate || 0;
-    const taxableBase = Math.max(
-      0,
-      (invoice.subtotal || 0) - (invoice.discountAmount || 0),
-    );
     taxSummary = [
       {
         label: `${taxLabel} ${percent}%`,
         percent,
-        taxable: formatMoney(taxableBase, currency, numberFormat || "comma"),
+        taxable: netSubtotal,
         amount: formatMoney(
           invoice.taxAmount,
           currency,
@@ -479,12 +482,7 @@ function buildContext(
     total: formatMoney(invoice.total, currency, numberFormat || "comma"),
     taxSummary,
     hasTaxSummary: Boolean(taxSummary && taxSummary.length > 0),
-    // Net subtotal (taxable base after discount, before tax) for convenience
-    netSubtotal: formatMoney(
-      Math.max(0, (invoice.subtotal || 0) - (invoice.discountAmount || 0)),
-      currency,
-      numberFormat || "comma",
-    ),
+    netSubtotal,
 
     // Flags
     hasDiscount: invoice.discountAmount > 0,
