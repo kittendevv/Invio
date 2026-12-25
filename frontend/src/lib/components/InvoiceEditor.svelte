@@ -4,6 +4,7 @@
   import { goto, refreshAll } from "$app/navigation";
   import { generateId } from "$lib/utils/id";
   import { defaultLineTaxPercent, defaultTaxRate, lineTaxes, lineTaxPercent, newDocumentTaxDefaults, taxModeOf } from "$lib/utils/lineTaxes";
+  import { discountFields, documentTotals, savedDiscount } from "$lib/utils/documentTotals";
   import { editorCurrency } from "$lib/utils/invoiceCurrency";
   import ProductCombobox from "$lib/components/ProductCombobox.svelte";
   import CustomerCombobox from "$lib/components/CustomerCombobox.svelte";
@@ -68,6 +69,8 @@
     paymentTerms: initInvoice?.paymentTerms ?? initSettings.paymentTerms ?? "",
     notes: initInvoice?.notes ?? initSettings.defaultNotes ?? "",
   });
+
+  let discount = $state(savedDiscount(initInvoice));
 
   let items = $state(
     initInvoice?.items?.length
@@ -234,13 +237,13 @@
     }
   }
 
-  let subtotal = $derived(items.reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), 0));
-  let tax = $derived(
-    form.taxMode === "invoice"
-      ? subtotal * ((Number(form.taxRate) || 0) / 100)
-      : items.reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0) * ((Number(item.taxPercent) || 0) / 100), 0),
+  let totals = $derived(
+    documentTotals(items, {
+      ...form,
+      pricesIncludeTax: form.pricesIncludeTax === "true",
+      ...discountFields(discount.type, discount.value),
+    }),
   );
-  let total = $derived(form.pricesIncludeTax === "true" ? subtotal : subtotal + tax); // Simplified for visual parity
 
   async function handleSubmit(e: SubmitEvent | Event) {
     if (e && "preventDefault" in e) e.preventDefault();
@@ -254,8 +257,10 @@
         // typed one; otherwise let the backend assign it using the real customerId.
         invoiceNumber: !initInvoice && !invoiceNumberTouched ? undefined : form.invoiceNumber,
         pricesIncludeTax: form.pricesIncludeTax === "true",
-        // In per-line mode the hidden invoice rate must not apply instead when no line has tax
-        taxRate: form.taxMode === "line" ? 0 : form.taxRate,
+        // In per-line mode the hidden invoice rate must not apply instead when no line has tax.
+        // An empty rate is 0, as in the total shown; without a number the backend takes another rate.
+        taxRate: form.taxMode === "line" ? 0 : Number(form.taxRate) || 0,
+        ...discountFields(discount.type, discount.value),
         items: items.map((i) => ({
           productId: i.productId || undefined,
           description: i.description,
@@ -437,17 +442,23 @@
     <div class="mt-6 flex flex-col items-end space-y-2 text-sm">
       <div class="flex w-48 justify-between">
         <span>{t("Subtotal")}:</span>
-        <span>{subtotal.toFixed(2)}</span>
+        <span>{totals.subtotal.toFixed(2)}</span>
       </div>
-      {#if tax > 0}
+      {#if totals.discountAmount > 0}
+        <div class="flex w-48 justify-between">
+          <span>{t("Discount")}:</span>
+          <span>-{totals.discountAmount.toFixed(2)}</span>
+        </div>
+      {/if}
+      {#if totals.taxAmount !== 0}
         <div class="flex w-48 justify-between">
           <span>{t("Tax")}:</span>
-          <span>{tax.toFixed(2)}</span>
+          <span>{totals.taxAmount.toFixed(2)}</span>
         </div>
       {/if}
       <div class="flex w-48 justify-between text-lg font-bold">
         <span>{t("Total")}:</span>
-        <span>{total.toFixed(2)} {form.currency}</span>
+        <span>{totals.total.toFixed(2)} {form.currency}</span>
       </div>
     </div>
   </div>
@@ -464,6 +475,27 @@
   </div>
 
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="form-control">
+      <label class="label" for="invoice-discount">
+        <span class="label-text">{t("Discount")}</span>
+      </label>
+      <div class="join w-full">
+        <input
+          id="invoice-discount"
+          type="number"
+          class="input input-bordered join-item w-full"
+          bind:value={discount.value}
+          min="0"
+          max={discount.type === "percentage" ? 100 : undefined}
+          step={discount.type === "percentage" ? "any" : "0.01"}
+        />
+        <select class="select select-bordered join-item w-24 shrink-0" bind:value={discount.type} aria-label={t("Discount type")}>
+          <option value="percentage">%</option>
+          <option value="amount">{editorCurrency(form, initSettings)}</option>
+        </select>
+      </div>
+    </div>
+
     <label class="form-control">
       <div class="label"><span class="label-text">{t("Tax Mode")}</span></div>
       <select class="select select-bordered w-full" bind:value={form.taxMode} onchange={applyLineTaxDefaults}>

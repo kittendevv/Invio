@@ -199,6 +199,9 @@
       <div><span class="mr-1 opacity-70">{t("Issue Date")}:</span> {fmtDate(quote.issueDate) || "-"}</div>
       <div><span class="mr-1 opacity-70">{t("Valid until")}:</span> {fmtDate(quote.dueDate) || "-"}</div>
       <div class="mt-4"><span class="mr-1 opacity-70">{t("Subtotal")}:</span> {fmtMoney(quote.subtotal)}</div>
+      {#if quote.discountAmount > 0}
+        <div><span class="mr-1 opacity-70">{t("Discount")}:</span> {fmtMoney(quote.discountAmount)}</div>
+      {/if}
       <div><span class="mr-1 opacity-70">{t("Tax")}:</span> {fmtMoney(quote.taxAmount)}</div>
       <div><span class="mr-1 opacity-70">{t("Total")}:</span><span class="font-bold">{fmtMoney(quote.total)}</span></div>
 
