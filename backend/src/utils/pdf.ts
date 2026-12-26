@@ -33,6 +33,7 @@ import {
 import { getDefaultTemplate } from "../controllers/templates.ts";
 import { getInvoiceLabels } from "../i18n/translations.ts";
 import { girocodeDataUrl } from "./girocode.ts";
+import { nanoQrDataUrl } from "./nano.ts";
 import { logoDataUrl, qrDataUrl } from "./qrcode.ts";
 import { getPaypalLink } from "../controllers/paypalLinks.ts";
 import { PAYPAL_OPEN_STATUSES } from "./paypal.ts";
@@ -303,6 +304,27 @@ function buildGirocodeUrl(
   });
 }
 
+// Nano (XNO) payment QR code: only on unpaid XNO invoices, and only when a
+// Nano address is set. Wallets prefill the address and the invoice total.
+function buildNanoQrUrl(
+  invoice: InvoiceWithDetails,
+  settings: BusinessSettings | undefined,
+  currency: string,
+): string | undefined {
+  const address = (settings?.nanoAddress || "").trim();
+  if (!address) return undefined;
+  const docType = invoice.documentType ?? "invoice";
+  if (docType !== "invoice") return undefined;
+  if (currency.toUpperCase() !== "XNO") return undefined;
+  if (
+    invoice.status === "paid" || invoice.status === "complete" ||
+    invoice.status === "voided"
+  ) {
+    return undefined;
+  }
+  return nanoQrDataUrl(address, invoice.total);
+}
+
 // Payment link of the linked PayPal invoice while it can still be paid.
 function paypalPayUrl(invoice: InvoiceWithDetails): string | undefined {
   if (!invoice.id) return undefined;
@@ -410,6 +432,7 @@ function buildContext(
   }
   const payUrl = paypalPayUrl(invoice);
   const girocodeUrl = buildGirocodeUrl(invoice, settings, currency);
+  const nanoQrUrl = buildNanoQrUrl(invoice, settings, currency);
   const hasItemUnits = invoice.items.some(
     (i) => typeof i.unit === "string" && i.unit.trim().length > 0,
   );
@@ -497,6 +520,7 @@ function buildContext(
     bankAccount: isQuote ? undefined : settings?.bankAccount || undefined,
     girocodeUrl,
     girocodeLogoUrl: girocodeUrl ? logoDataUrl("girocode") : undefined,
+    nanoQrUrl,
     paypalPayUrl: payUrl,
     paypalQrUrl: payUrl ? qrDataUrl(payUrl) : undefined,
     paypalLogoUrl: payUrl ? logoDataUrl("paypal") : undefined,

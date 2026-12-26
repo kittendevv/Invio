@@ -465,6 +465,12 @@
             <div class="pay-caption">{{labels.girocodeLabel}}</div>
           </div>
           {{/girocodeUrl}}
+          {{#nanoQrUrl}}
+          <div class="pay-code">
+            <img class="pay-qr" src="{{nanoQrUrl}}" alt="Nano (XNO)" />
+            <div class="pay-caption">Nano (XNO)</div>
+          </div>
+          {{/nanoQrUrl}}
         </td>
         <td class="pay-codes-right">
           {{#paypalQrUrl}}

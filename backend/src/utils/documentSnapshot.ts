@@ -23,6 +23,7 @@ const COMPANY_KEYS = [
   "bankAccountHolder",
   "bankIban",
   "bankBic",
+  "nanoAddress",
   "defaultNotes",
 ];
 

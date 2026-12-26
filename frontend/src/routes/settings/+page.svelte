@@ -12,6 +12,7 @@
   import TemplateOptionsManager from "./components/TemplateOptionsManager.svelte";
   import BrandingManager from "./components/BrandingManager.svelte";
   import { isValidBic, isValidIban } from "$lib/utils/sepa";
+  import { isValidNanoAddress } from "$lib/utils/nano";
 
   let { data } = $props();
   let t = getContext("i18n") as (key: string) => string;
@@ -104,6 +105,7 @@
   let paypalWebhookUrl = $derived(`${page.url.origin}/api/v1/public/webhooks/paypal`);
   let ibanInvalid = $derived(Boolean(settings.girocodeEnabled) && !isValidIban(settings.bankIban));
   let bicInvalid = $derived(Boolean(settings.girocodeEnabled) && Boolean(String(settings.bankBic ?? "").trim()) && !isValidBic(settings.bankBic));
+  let nanoAddressInvalid = $derived(Boolean(String(settings.nanoAddress ?? "").trim()) && !isValidNanoAddress(settings.nanoAddress));
 
   // Keep settings synced if data.settings changes from an external invalidation
   $effect(() => {
@@ -123,6 +125,10 @@
     success = "";
     if (ibanInvalid || bicInvalid) {
       error = t("Please enter a valid IBAN and BIC for the GiroCode, or turn it off.");
+      return;
+    }
+    if (nanoAddressInvalid) {
+      error = t("Please enter a valid Nano address.");
       return;
     }
     saving = true;
@@ -722,6 +728,22 @@
                   {/if}
                 </label>
               {/if}
+            </div>
+            <div class="border-base-300 rounded-box space-y-4 border p-4">
+              <label class="form-control"
+                ><div class="label">
+                  <span class="label-text">{t("Nano (XNO) address")}</span>
+                </div>
+                <input type="text" class="input input-bordered w-full font-mono" class:input-error={nanoAddressInvalid} bind:value={settings.nanoAddress} placeholder="nano_1..." disabled={!canUpdateSettings} />
+                {#if nanoAddressInvalid}
+                  <div class="label">
+                    <span class="label-text-alt text-error">{t("Please enter a valid Nano address.")}</span>
+                  </div>
+                {/if}
+              </label>
+              <p class="text-xs opacity-70">
+                {t("Customers scan the Nano QR code with a Nano wallet to prefill a transfer of the invoice total to this address. It is only shown on XNO invoices that are not paid yet. Leave empty to turn it off.")}
+              </p>
             </div>
             <div class="border-base-300 rounded-box space-y-4 border p-4">
               <label class="label flex cursor-pointer justify-start gap-4">

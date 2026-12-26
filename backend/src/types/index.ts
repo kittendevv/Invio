@@ -172,6 +172,8 @@ export interface BusinessSettings {
   bankAccountHolder?: string;
   bankIban?: string;
   bankBic?: string;
+  // Nano (XNO) address for the payment QR code on XNO invoices
+  nanoAddress?: string;
   paymentTerms?: string;
   defaultNotes?: string;
   locale?: string;
@@ -478,6 +480,8 @@ export interface TemplateContext {
   // SVG data URL of the GiroCode, when enabled and applicable
   girocodeUrl?: string;
   girocodeLogoUrl?: string;
+  // SVG data URL of the Nano (XNO) payment QR code, when set and applicable
+  nanoQrUrl?: string;
   // PayPal invoice payment link and its QR code, while payable
   paypalPayUrl?: string;
   paypalQrUrl?: string;
