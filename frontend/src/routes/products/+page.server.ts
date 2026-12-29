@@ -17,9 +17,18 @@ export const load = async ({ locals }) => {
   }
 
   try {
-    const products = await backendGet("/api/v1/products", locals.authHeader);
+    const [products, settings, taxDefinitions] = await Promise.all([
+      backendGet("/api/v1/products", locals.authHeader),
+      // Net prices need both. A user without access to them only sees the price.
+      backendGet("/api/v1/settings", locals.authHeader).catch(() => null),
+      backendGet("/api/v1/tax-definitions", locals.authHeader).catch(
+        () => null,
+      ),
+    ]);
     return {
       products: products || [],
+      settings,
+      taxDefinitions,
     };
   } catch (err: any) {
     console.error("Failed to load products:", err);

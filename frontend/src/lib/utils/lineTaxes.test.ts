@@ -5,6 +5,7 @@ import {
   lineTaxes,
   lineTaxPercent,
   newDocumentTaxDefaults,
+  productPriceParts,
   taxModeOf,
   taxRatesOf,
 } from "./lineTaxes";
@@ -144,5 +145,46 @@ describe("defaultLineTaxPercent", () => {
       defaultLineTaxPercent({ productId: "" }, products, taxDefinitions, 19),
     ).toBe(19);
     expect(defaultLineTaxPercent({}, products, taxDefinitions, 0)).toBe(0);
+  });
+});
+
+describe("productPriceParts", () => {
+  const taxDefinitions = [{ id: "reduced", percent: 7 }];
+  const gross = { defaultTaxRate: "19", defaultPricesIncludeTax: "true" };
+
+  test("takes the tax out of a price that includes it", () => {
+    const parts = productPriceParts({ id: "a" }, 119, taxDefinitions, gross);
+    expect(parts.net).toBeCloseTo(100);
+    expect(parts.tax).toBeCloseTo(19);
+    expect(parts.rate).toBe(19);
+  });
+
+  test("uses the product's tax definition before the default rate", () => {
+    const parts = productPriceParts(
+      { id: "a", taxDefinitionId: "reduced" },
+      107,
+      taxDefinitions,
+      gross,
+    );
+    expect(parts.net).toBeCloseTo(100);
+    expect(parts.tax).toBeCloseTo(7);
+    expect(parts.rate).toBe(7);
+  });
+
+  test("keeps a price that does not include tax", () => {
+    const parts = productPriceParts({ id: "a" }, 100, taxDefinitions, {
+      defaultTaxRate: "19",
+      defaultPricesIncludeTax: "false",
+    });
+    expect(parts.net).toBe(100);
+    expect(parts.tax).toBeCloseTo(19);
+  });
+
+  test("has no tax without a rate", () => {
+    expect(productPriceParts({ id: "a" }, 50, [], {})).toEqual({
+      net: 50,
+      tax: 0,
+      rate: 0,
+    });
   });
 });

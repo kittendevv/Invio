@@ -96,3 +96,24 @@ export function defaultLineTaxPercent(
     : undefined;
   return def ? Number(def.percent) || 0 : fallback;
 }
+
+/**
+ * Splits a product price into its net value and the tax on it. `rate` is the
+ * product's tax definition if it has one, otherwise the default tax rate.
+ */
+export function productPriceParts(
+  product: { id: string; taxDefinitionId?: string | null },
+  price: number,
+  taxDefinitions: { id: string; percent?: number | string | null }[],
+  settings: TaxSettings | null | undefined,
+): { net: number; tax: number; rate: number } {
+  const { pricesIncludeTax, taxRate } = newDocumentTaxDefaults(settings);
+  const rate = defaultLineTaxPercent(
+    { productId: product.id },
+    [product],
+    taxDefinitions,
+    taxRate,
+  );
+  const net = pricesIncludeTax === "true" ? price / (1 + rate / 100) : price;
+  return { net, tax: net * (rate / 100), rate };
+}
