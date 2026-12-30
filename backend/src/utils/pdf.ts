@@ -214,7 +214,18 @@ function formatMoney(
     options = { style: "currency", currency };
   }
 
-  return new Intl.NumberFormat(locale, options).format(value);
+  try {
+    return new Intl.NumberFormat(locale, options).format(value);
+  } catch (_e) {
+    // The currency is free text; anything but a 3-letter code throws
+    const amount = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+    return numberFormat === "period"
+      ? `${amount} ${currency}`
+      : `${currency} ${amount}`;
+  }
 }
 
 async function _inlineLogoIfPossible(
