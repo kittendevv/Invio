@@ -1,7 +1,11 @@
 // Generator for Factur-X / ZUGFeRD 2.2 BASIC profile
 // Perfect for uncluttered, self-hosted invoicing without the bloat
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
-import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import {
+  computeXmlTotals,
+  priceDecimals,
+  quantityDecimals,
+} from "./xmlTotals.ts";
 import { invoicePaymentTerms } from "./paymentTerms.ts";
 import {
   bankAccountOneLine,
@@ -275,7 +279,7 @@ export function generateFacturX22XML(
         </ram:NetPriceProductTradePrice>
       </ram:SpecifiedLineTradeAgreement>
       <ram:SpecifiedLineTradeDelivery>
-        <ram:BilledQuantity unitCode="C62">${decimals(line.quantity)}</ram:BilledQuantity>
+        <ram:BilledQuantity unitCode="C62">${quantityDecimals(line.quantity)}</ram:BilledQuantity>
       </ram:SpecifiedLineTradeDelivery>
       <ram:SpecifiedLineTradeSettlement>
         <ram:ApplicableTradeTax>

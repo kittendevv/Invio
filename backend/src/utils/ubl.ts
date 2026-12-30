@@ -7,7 +7,11 @@
 // configured, the XML remains valid but omits those elements.
 
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
-import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import {
+  computeXmlTotals,
+  priceDecimals,
+  quantityDecimals,
+} from "./xmlTotals.ts";
 import { invoicePaymentTerms } from "./paymentTerms.ts";
 import {
   bankAccountOneLine,
@@ -286,7 +290,7 @@ export function generateUBLInvoiceXML(
   const lines = totals.lines.map((line, idx) => `
     <cac:${lineTag}>
       <cbc:ID>${idx + 1}</cbc:ID>
-  <cbc:${qtyTag} unitCode="EA">${decimals(line.quantity)}</cbc:${qtyTag}>
+  <cbc:${qtyTag} unitCode="EA">${quantityDecimals(line.quantity)}</cbc:${qtyTag}>
       <cbc:LineExtensionAmount currencyID="${xmlEscape(currency)}">${decimals(line.netAmount)}</cbc:LineExtensionAmount>
       <cac:Item>
         <cbc:Name>${xmlEscape(line.item.description)}</cbc:Name>
