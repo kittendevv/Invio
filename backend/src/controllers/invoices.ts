@@ -346,6 +346,9 @@ export const createInvoice = (
     // Quotes get their final number right away from their own pattern; they
     // are not tax documents, so a deleted quote leaving a gap is fine.
     invoiceNumber = getNextDocumentNumber("quote", data.customerId);
+  } else if (data.status && data.status !== "draft") {
+    // Never a draft, so it needs its final number now
+    invoiceNumber = getNextDocumentNumber(documentType, data.customerId);
   } else {
     // If advanced numbering pattern with {SEQ}, {CSEQ}, or {CNUM} is active, allocate real number now; else draft placeholder
     try {
