@@ -127,3 +127,14 @@ Deno.test("duplicate keeps the invoice tax definition", async () => {
     [["td-vat19", 19, 100, 19]],
   );
 });
+
+Deno.test("an invoice created as issued gets its final number", () => {
+  const items = [{ description: "A", quantity: 1, unitPrice: 10 }];
+  const draft = createInvoice({ customerId: customer.id, items });
+  assertEquals(draft.invoiceNumber.startsWith("DRAFT-"), true);
+
+  for (const status of ["sent", "paid"] as const) {
+    const issued = createInvoice({ customerId: customer.id, status, items });
+    assertEquals(issued.invoiceNumber.startsWith("DRAFT-"), false);
+  }
+});
