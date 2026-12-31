@@ -72,6 +72,16 @@ export function priceDecimals(n: number): string {
   return s.replace(/(\.\d\d\d*?)0+$/, "$1");
 }
 
+/**
+ * Invoice total without VAT, after the discount; also printed on the PDF.
+ * With prices including tax the subtotal is gross: the net is total - tax.
+ */
+export function invoiceNetTotal(invoice: InvoiceWithDetails): number {
+  return invoice.pricesIncludeTax
+    ? (Number(invoice.total) || 0) - (Number(invoice.taxAmount) || 0)
+    : (Number(invoice.subtotal) || 0) - (Number(invoice.discountAmount) || 0);
+}
+
 export function computeXmlTotals(invoice: InvoiceWithDetails): XmlTotals {
   const items = invoice.items || [];
   const hasLineTaxes = items.some((it) => (it.taxes?.length || 0) > 0);
@@ -102,9 +112,7 @@ export function computeXmlTotals(invoice: InvoiceWithDetails): XmlTotals {
   // Taxable amounts and VAT per rate, as stored with the invoice
   const total = Number(invoice.total) || 0;
   const taxAmount = Number(invoice.taxAmount) || 0;
-  const netTotal = includeTax ? r2(total - taxAmount) : r2(
-    (Number(invoice.subtotal) || 0) - (Number(invoice.discountAmount) || 0),
-  );
+  const netTotal = r2(invoiceNetTotal(invoice));
 
   const rows = new Map<number, { basis: number; tax: number }>();
   if (hasLineTaxes) {
