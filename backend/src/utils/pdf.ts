@@ -32,10 +32,7 @@ import {
 } from "../controllers/templates.ts";
 import { getDefaultTemplate } from "../controllers/templates.ts";
 import { getInvoiceLabels } from "../i18n/translations.ts";
-import { girocodeDataUrl } from "./girocode.ts";
-import { logoDataUrl, qrDataUrl } from "./qrcode.ts";
-import { getPaypalLink } from "../controllers/paypalLinks.ts";
-import { PAYPAL_OPEN_STATUSES } from "./paypal.ts";
+import { buildPaymentCodes } from "./paymentCodes.ts";
 // pdf-lib is used to embed XML attachments and tweak metadata after rendering
 
 // ---- Basic color helpers ----
@@ -272,55 +269,6 @@ async function _inlineLogoIfPossible(
   }
 }
 
-// GiroCode (EPC QR) for SEPA transfers: only on unpaid EUR invoices, and
-// only when enabled with a valid IBAN. The invoice number is the reference.
-function buildGirocodeUrl(
-  invoice: InvoiceWithDetails,
-  settings: BusinessSettings | undefined,
-  currency: string,
-): string | undefined {
-  if (String(settings?.girocodeEnabled ?? "").toLowerCase() !== "true") {
-    return undefined;
-  }
-  const docType = invoice.documentType ?? "invoice";
-  if (docType !== "invoice") return undefined;
-  if (currency.toUpperCase() !== "EUR") return undefined;
-  // Settled invoices need no payment code: "complete" ones were paid before
-  if (
-    invoice.status === "paid" || invoice.status === "complete" ||
-    invoice.status === "voided"
-  ) {
-    return undefined;
-  }
-  const name = (settings?.bankAccountHolder || "").trim() ||
-    (settings?.companyName || "").trim();
-  return girocodeDataUrl({
-    name,
-    iban: settings?.bankIban || "",
-    bic: settings?.bankBic || undefined,
-    amount: invoice.total,
-    reference: invoice.invoiceNumber,
-  });
-}
-
-// Payment link of the linked PayPal invoice while it can still be paid.
-function paypalPayUrl(invoice: InvoiceWithDetails): string | undefined {
-  if (!invoice.id) return undefined;
-  if ((invoice.documentType ?? "invoice") !== "invoice") return undefined;
-  if (invoice.status !== "sent" && invoice.status !== "overdue") {
-    return undefined;
-  }
-  try {
-    const link = getPaypalLink(invoice.id);
-    if (!link?.payerUrl || !PAYPAL_OPEN_STATUSES.has(link.status)) {
-      return undefined;
-    }
-    return link.payerUrl;
-  } catch {
-    return undefined; // e.g. rendering without a database
-  }
-}
-
 function buildContext(
   invoice: InvoiceWithDetails,
   settings?: BusinessSettings & { logoUrl?: string; brandLayout?: string },
@@ -408,8 +356,15 @@ function buildContext(
       },
     ];
   }
-  const payUrl = paypalPayUrl(invoice);
-  const girocodeUrl = buildGirocodeUrl(invoice, settings, currency);
+  const paymentCodes = buildPaymentCodes({
+    invoice,
+    settings,
+    currency,
+    labels,
+  });
+  const paymentCode = (id: string) => paymentCodes.find((c) => c.id === id);
+  const girocode = paymentCode("girocode");
+  const paypal = paymentCode("paypal");
   const hasItemUnits = invoice.items.some(
     (i) => typeof i.unit === "string" && i.unit.trim().length > 0,
   );
@@ -495,11 +450,15 @@ function buildContext(
     // Nothing is payable on a quote yet
     paymentMethods: isQuote ? undefined : settings?.paymentMethods || undefined,
     bankAccount: isQuote ? undefined : settings?.bankAccount || undefined,
-    girocodeUrl,
-    girocodeLogoUrl: girocodeUrl ? logoDataUrl("girocode") : undefined,
-    paypalPayUrl: payUrl,
-    paypalQrUrl: payUrl ? qrDataUrl(payUrl) : undefined,
-    paypalLogoUrl: payUrl ? logoDataUrl("paypal") : undefined,
+    paymentCodesLeft: paymentCodes.filter((c) => c.side === "left"),
+    paymentCodesRight: paymentCodes.filter((c) => c.side === "right"),
+    // Per-method fields, kept for custom templates written against them
+    girocodeUrl: girocode?.payQr,
+    girocodeLogoUrl: girocode?.payLogo,
+    nanoQrUrl: paymentCode("nano")?.payQr,
+    paypalPayUrl: paypal?.payLink,
+    paypalQrUrl: paypal?.payQr,
+    paypalLogoUrl: paypal?.payLogo,
 
     // Notes
     notes: invoice.notes || settings?.defaultNotes || undefined,

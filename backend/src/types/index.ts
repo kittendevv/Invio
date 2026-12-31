@@ -1,3 +1,4 @@
+import type { PaymentCode } from "../utils/paymentCodes.ts";
 export interface Customer {
   id: string;
   name: string;
@@ -172,6 +173,8 @@ export interface BusinessSettings {
   bankAccountHolder?: string;
   bankIban?: string;
   bankBic?: string;
+  // Nano (XNO) address for the payment QR code on XNO invoices
+  nanoAddress?: string;
   paymentTerms?: string;
   defaultNotes?: string;
   locale?: string;
@@ -475,9 +478,15 @@ export interface TemplateContext {
   paymentTerms?: string;
   paymentMethods?: string;
   bankAccount?: string;
+  // Payment QR codes that apply to this invoice (see utils/paymentCodes.ts),
+  // for the left and right columns under the totals
+  paymentCodesLeft?: PaymentCode[];
+  paymentCodesRight?: PaymentCode[];
   // SVG data URL of the GiroCode, when enabled and applicable
   girocodeUrl?: string;
   girocodeLogoUrl?: string;
+  // SVG data URL of the Nano (XNO) payment QR code, when set and applicable
+  nanoQrUrl?: string;
   // PayPal invoice payment link and its QR code, while payable
   paypalPayUrl?: string;
   paypalQrUrl?: string;
