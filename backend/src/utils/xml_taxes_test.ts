@@ -511,3 +511,30 @@ Deno.test("UBL writes the city and postal code of both parties", () => {
   assertEquals(seller, [[["Munich"]], [["80331"]]]);
   assertEquals(buyer, [[["Berlin"]], [["10115"]]]);
 });
+
+Deno.test("XML quantities and prices keep their decimals", () => {
+  const invoice = stored(createInvoice({
+    customerId: customer.id,
+    items: [
+      { description: "A", quantity: 0.125, unitPrice: 100 },
+      { description: "B", quantity: 2, unitPrice: 0.0125 },
+    ],
+  }).id);
+
+  const ubl = generateUBLInvoiceXML(invoice, business);
+  assertEquals(
+    all(ubl, /<cbc:InvoicedQuantity[^>]*>([^<]*)</g).flat(),
+    ["0.125", "2.00"],
+  );
+  const facturx = generateFacturX22XML(invoice, business);
+  assertEquals(
+    all(facturx, /<ram:BilledQuantity[^>]*>([^<]*)</g).flat(),
+    ["0.125", "2.00"],
+  );
+  const fattura = generateFatturaXML(invoice, business);
+  assertEquals(all(fattura, /<Quantita>([^<]*)</g).flat(), ["0.125", "2.00"]);
+  assertEquals(
+    all(fattura, /<PrezzoUnitario>([^<]*)</g).flat(),
+    ["100.00", "0.0125"],
+  );
+});

@@ -66,6 +66,11 @@ export function taxCategoryId(rate: number): string {
   return rate > 0 ? "S" : "Z";
 }
 
+/** Format a quantity with 2 to 8 decimals, the most FatturaPA allows. */
+export function quantityDecimals(n: number): string {
+  return n.toFixed(8).replace(/(\.\d\d\d*?)0+$/, "$1");
+}
+
 /** Format a unit price with 2 to 4 decimals. */
 export function priceDecimals(n: number): string {
   const s = r4(n).toFixed(4);

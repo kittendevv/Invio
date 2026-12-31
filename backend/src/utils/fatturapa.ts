@@ -2,6 +2,7 @@
 // Based on PA.004.001.03 standard used in Italy
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
 import { parseBankAccount } from "./xmlIdentifiers.ts";
+import { priceDecimals, quantityDecimals } from "./xmlTotals.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -248,9 +249,9 @@ export function generateFatturaXML(
     <DettaglioLinee>
       <NumeroLinea>${idx + 1}</NumeroLinea>
       <Descrizione>${xmlEscape(item.description || "Servizio")}</Descrizione>
-      <Quantita>${decimals(qty)}</Quantita>
+      <Quantita>${quantityDecimals(qty)}</Quantita>
       <UnitaMisura>PC</UnitaMisura>
-      <PrezzoUnitario>${decimals(unitPrice)}</PrezzoUnitario>
+      <PrezzoUnitario>${priceDecimals(unitPrice)}</PrezzoUnitario>
       <PrezzoTotale>${decimals(lineTotal)}</PrezzoTotale>
       <AliquotaIVA>${decimals(lineRate)}</AliquotaIVA>
       <Natura>${taxNatureId(lineRate)}</Natura>
