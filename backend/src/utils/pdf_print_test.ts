@@ -52,3 +52,32 @@ Deno.test("templates can tell the print version from the digital one", () => {
   assertEquals(print.includes("<p>print</p>"), true, "print part");
   assertEquals(print.includes(invoice.invoiceNumber), true, "content");
 });
+
+Deno.test("an invoice renders when its currency is not an ISO code", () => {
+  const template = createTemplate({
+    name: "Currency test",
+    html: "<html><body>{{total}}</body></html>",
+  });
+  const customer = createCustomer({ name: "Currency Customer" });
+  const business: BusinessSettings = { companyName: "Test", currency: "EUR" };
+  const total = (currency: string, numberFormat: "comma" | "period") => {
+    const invoice = getInvoiceById(createInvoice({
+      customerId: customer.id,
+      currency,
+      items: [{ description: "A", quantity: 1, unitPrice: 1234.5 }],
+    }).id)!;
+    const html = buildInvoiceHTML(
+      invoice,
+      business,
+      template.id,
+      undefined,
+      undefined,
+      numberFormat,
+    );
+    return html.match(/<body>([^<]*)</)?.[1].replace(/\s/g, " ");
+  };
+
+  assertEquals(total("EURO", "comma"), "EURO 1,234.50", "comma");
+  assertEquals(total("EURO", "period"), "1.234,50 EURO", "period");
+  assertEquals(total("EUR", "comma"), "€1,234.50", "valid code");
+});
