@@ -1,3 +1,4 @@
+import type { PaymentCode } from "../utils/paymentCodes.ts";
 export interface Customer {
   id: string;
   name: string;
@@ -477,6 +478,10 @@ export interface TemplateContext {
   paymentTerms?: string;
   paymentMethods?: string;
   bankAccount?: string;
+  // Payment QR codes that apply to this invoice (see utils/paymentCodes.ts),
+  // for the left and right columns under the totals
+  paymentCodesLeft?: PaymentCode[];
+  paymentCodesRight?: PaymentCode[];
   // SVG data URL of the GiroCode, when enabled and applicable
   girocodeUrl?: string;
   girocodeLogoUrl?: string;

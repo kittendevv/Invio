@@ -367,28 +367,22 @@
     <table class="pay-codes">
       <tr>
         <td class="pay-codes-left">
-          {{#girocodeUrl}}
+          {{#paymentCodesLeft}}
           <div class="pay-code">
-            <img class="pay-logo pay-logo-girocode" src="{{girocodeLogoUrl}}" alt="GiroCode" />
-            <img class="pay-qr" src="{{girocodeUrl}}" alt="GiroCode" />
-            <div class="pay-caption">{{labels.girocodeLabel}}</div>
+            {{#payLogo}}<img class="pay-logo {{payLogoClass}}" src="{{payLogo}}" alt="{{payAlt}}" />{{/payLogo}}
+            {{#payLink}}<a href="{{payLink}}">{{/payLink}}<img class="pay-qr" src="{{payQr}}" alt="{{payAlt}}" />{{#payLink}}</a>{{/payLink}}
+            <div class="pay-caption">{{payCaption}}</div>
           </div>
-          {{/girocodeUrl}}
-          {{#nanoQrUrl}}
-          <div class="pay-code">
-            <img class="pay-qr" src="{{nanoQrUrl}}" alt="Nano (XNO)" />
-            <div class="pay-caption">Nano (XNO)</div>
-          </div>
-          {{/nanoQrUrl}}
+          {{/paymentCodesLeft}}
         </td>
         <td class="pay-codes-right">
-          {{#paypalQrUrl}}
+          {{#paymentCodesRight}}
           <div class="pay-code">
-            <img class="pay-logo" src="{{paypalLogoUrl}}" alt="PayPal" />
-            <a href="{{paypalPayUrl}}"><img class="pay-qr" src="{{paypalQrUrl}}" alt="PayPal" /></a>
-            <div class="pay-caption">{{labels.paypalLabel}}</div>
+            {{#payLogo}}<img class="pay-logo {{payLogoClass}}" src="{{payLogo}}" alt="{{payAlt}}" />{{/payLogo}}
+            {{#payLink}}<a href="{{payLink}}">{{/payLink}}<img class="pay-qr" src="{{payQr}}" alt="{{payAlt}}" />{{#payLink}}</a>{{/payLink}}
+            <div class="pay-caption">{{payCaption}}</div>
           </div>
-          {{/paypalQrUrl}}
+          {{/paymentCodesRight}}
         </td>
       </tr>
     </table>
