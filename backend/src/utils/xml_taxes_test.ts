@@ -150,6 +150,14 @@ Deno.test("UBL and FatturaPA give lines without taxes a 0% summary", () => {
     ["20.00", "90.00", "18.00"],
   ]);
   assertEquals(fatturaLines(fattura), ["20.00", "0.00"]);
+  // Natura says why no VAT applies, so it's only allowed at 0%
+  assertEquals(
+    all(
+      fattura,
+      /<AliquotaIVA>([^<]*)<\/AliquotaIVA>(?:\s*<Natura>([^<]*)<)?/g,
+    ),
+    [["20.00", null], ["0.00", "N1"], ["0.00", "N1"], ["20.00", null]],
+  );
 });
 
 Deno.test("UBL and FatturaPA 0% summary with prices including tax", () => {
