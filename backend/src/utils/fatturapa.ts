@@ -111,9 +111,9 @@ function splitAddress(addr?: string): {
   return out;
 }
 
-function taxNatureId(rate: number): string {
-  if (rate === 0) return "N1";
-  return "S";
+// Natura says why no VAT applies, so it's only allowed at 0%
+function taxNature(rate: number): string {
+  return rate === 0 ? "<Natura>N1</Natura>" : "";
 }
 
 export interface FatturaXMLOptions {
@@ -253,7 +253,7 @@ export function generateFatturaXML(
       <PrezzoUnitario>${decimals(unitPrice)}</PrezzoUnitario>
       <PrezzoTotale>${decimals(lineTotal)}</PrezzoTotale>
       <AliquotaIVA>${decimals(lineRate)}</AliquotaIVA>
-      <Natura>${taxNatureId(lineRate)}</Natura>
+      ${taxNature(lineRate)}
     </DettaglioLinee>`;
   }).join("");
 
@@ -276,7 +276,7 @@ export function generateFatturaXML(
       ${linesXml}${summary.map((s) => `
       <DatiRiepilogo>
         <AliquotaIVA>${decimals(s.percent)}</AliquotaIVA>
-        <Natura>${taxNatureId(s.percent)}</Natura>
+        ${taxNature(s.percent)}
         <ImponibileImporto>${decimals(s.taxable)}</ImponibileImporto>
         <Imposta>${decimals(s.amount)}</Imposta>
         <EsigibilitaIVA>I</EsigibilitaIVA>
